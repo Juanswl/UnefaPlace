@@ -1,0 +1,11 @@
+/* index.css — Estilos globales de UnefaPlace */
+@import "tailwindcss";
+
+/* Ocultar scrollbar en filtros horizontales */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

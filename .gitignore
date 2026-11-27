@@ -1,0 +1,13 @@
+# Dependencias y compilado
+node_modules
+dist
+dist-ssr
+
+# Variables de entorno (llaves)
+.env
+.env.local
+.env.*.local
+
+# Logs y sistema
+*.log
+.DS_Store

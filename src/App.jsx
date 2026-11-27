@@ -1,0 +1,202 @@
+/**
+ * App.jsx
+ * Componente raíz de la aplicación.
+ * Gestiona el layout responsive (Mobile-First en móvil y 3 columnas en escritorio),
+ * rutas y estado compartido de filtros/búsqueda/creación.
+ */
+import { useState, useRef } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import Navbar from './components/Navbar';
+import BottomNav from './components/BottomNav';
+import Sidebar from './components/Sidebar';
+import RightPanel from './components/RightPanel';
+import CreatePostModal from './components/CreatePostModal';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Profile from './pages/Profile';
+import PostDetail from './pages/PostDetail';
+import Notifications from './pages/Notifications';
+
+/** Wrapper de layout responsive para páginas autenticadas */
+function AuthLayout({
+  children,
+  onCreatePost,
+  onExplore,
+  searchInput,
+  onSearchChange,
+  selectedCategory,
+  onCategoryChange,
+}) {
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Encabezado móvil */}
+      <Navbar />
+
+      {/* Contenedor principal: móvil columna única, escritorio 3 columnas */}
+      <div className="mx-auto flex min-h-screen max-w-7xl justify-center">
+        <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
+
+        <main className="mx-auto w-full max-w-lg px-4 pb-20 pt-[72px] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200 lg:bg-slate-50/40 lg:px-6 lg:py-6">
+          {children}
+        </main>
+
+        <RightPanel
+          searchInput={searchInput}
+          onSearchChange={onSearchChange}
+          selectedCategory={selectedCategory}
+          onCategoryChange={onCategoryChange}
+        />
+      </div>
+
+      {/* Navegación inferior móvil */}
+      <BottomNav onCreatePost={onCreatePost} />
+    </div>
+  );
+}
+
+/** Ruta protegida: redirige a /login si no hay sesión */
+function ProtectedRoute({ children, ...layoutProps }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-900 border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <AuthLayout {...layoutProps}>{children}</AuthLayout>;
+}
+
+/** Ruta pública: redirige a / si ya hay sesión */
+function PublicRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) return null;
+  if (user) return <Navigate to="/" replace />;
+
+  return children;
+}
+
+export default function App() {
+  const [showModal, setShowModal] = useState(false);
+  const [newPost, setNewPost] = useState(null);
+  const [category, setCategory] = useState('Todos');
+  const [searchInput, setSearchInput] = useState('');
+  const searchInputRef = useRef(null);
+
+  const openModal = () => setShowModal(true);
+  const closeModal = () => setShowModal(false);
+
+  /** Callback cuando se crea un nuevo post */
+  const handlePostCreated = (post) => {
+    setNewPost(post);
+  };
+
+  /** Al pulsar Explorar en el sidebar, enfocamos el buscador o reseteamos el filtro */
+  const handleExplore = () => {
+    setCategory('Todos');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => searchInputRef.current?.focus(), 100);
+  };
+
+  const layoutProps = {
+    onCreatePost: openModal,
+    onExplore: handleExplore,
+    searchInput,
+    onSearchChange: setSearchInput,
+    selectedCategory: category,
+    onCategoryChange: setCategory,
+  };
+
+  return (
+    <>
+      <Routes>
+        {/* Rutas públicas */}
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <PublicRoute>
+              <Register />
+            </PublicRoute>
+          }
+        />
+
+        {/* Rutas protegidas */}
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute {...layoutProps}>
+              <Home
+                newPost={newPost}
+                category={category}
+                onCategoryChange={setCategory}
+                searchInput={searchInput}
+                onSearchChange={setSearchInput}
+                searchInputRef={searchInputRef}
+                onPostCreated={handlePostCreated}
+              />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute {...layoutProps}>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/:username"
+          element={
+            <ProtectedRoute {...layoutProps}>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/post/:id"
+          element={
+            <ProtectedRoute {...layoutProps}>
+              <PostDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute {...layoutProps}>
+              <Notifications />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Ruta catch-all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+
+      {/* Modal de creación de post (global) */}
+      <CreatePostModal
+        isOpen={showModal}
+        onClose={closeModal}
+        onPostCreated={handlePostCreated}
+      />
+    </>
+  );
+}

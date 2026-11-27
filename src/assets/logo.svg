@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#1e3a8a"/>
+  <text x="50%" y="54%" dominant-baseline="central" text-anchor="middle"
+        font-family="system-ui, sans-serif" font-weight="800" font-size="38" fill="#f59e0b">UP</text>
+  <rect x="20" y="82" width="80" height="4" rx="2" fill="#f59e0b" opacity="0.6"/>
+</svg>
