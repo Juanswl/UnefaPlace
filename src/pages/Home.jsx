@@ -1,12 +1,22 @@
 /**
  * Home.jsx
  * Página principal con el feed de publicaciones.
- * Incluye caja rápida de publicación en escritorio (lg:block), buscador en tiempo real
- * (xl:hidden, ya que en xl está en RightPanel), filtro por categorías, skeletons y estados vacíos.
+ * Incluye caja rápida de publicación en escritorio (lg:block), buscador en tiempo real,
+ * filtro por categorías y carrera, paginación, skeletons y estados vacíos.
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X, Users, ImagePlus, FileText, Send, Trash2 } from 'lucide-react';
+import {
+  Search,
+  X,
+  Users,
+  ImagePlus,
+  FileText,
+  Send,
+  Trash2,
+  GraduationCap,
+  ChevronDown,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePresence } from '../context/PresenceContext';
 import CategoryFilter from '../components/CategoryFilter';
@@ -20,6 +30,8 @@ import { formatSemester } from '../lib/constants';
 import { formatFileSize } from '../utils/fileOptimizer';
 
 const postCategories = ['Apuntes', 'Avisos', 'Mercado', 'Dudas'];
+const PAGE_SIZE = 15;
+const POST_COOLDOWN_MS = 15000; // 15 segundos entre publicaciones
 
 export default function Home({
   newPost,
@@ -35,7 +47,13 @@ export default function Home({
   const [posts, setPosts] = useState([]);
   const [students, setStudents] = useState([]);
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [onlyMyCareer, setOnlyMyCareer] = useState(false);
+
+  // Paginación
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
 
   // Estado de la caja rápida de publicación en escritorio
@@ -56,17 +74,21 @@ export default function Home({
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  /** Cargar posts y estudiantes según categoría y búsqueda */
+  const activeCareer = onlyMyCareer && user?.career ? user.career : '';
+
+  /** Cargar primera página de posts y estudiantes según filtros activos */
   const fetchFeed = useCallback(async () => {
     setLoading(true);
     setError('');
+    setPage(0);
     try {
       const trimmed = debouncedQuery.trim();
-      const [postsData, studentsData] = await Promise.all([
-        getPosts(category, trimmed),
+      const [feedResult, studentsData] = await Promise.all([
+        getPosts(category, trimmed, 0, PAGE_SIZE, activeCareer),
         trimmed ? searchProfiles(trimmed) : Promise.resolve([]),
       ]);
-      setPosts(postsData);
+      setPosts(feedResult.posts);
+      setHasMore(feedResult.hasMore);
       setStudents(studentsData);
     } catch (err) {
       console.error('Error cargando feed:', err);
@@ -74,11 +96,39 @@ export default function Home({
     } finally {
       setLoading(false);
     }
-  }, [category, debouncedQuery]);
+  }, [category, debouncedQuery, activeCareer]);
 
   useEffect(() => {
     fetchFeed();
   }, [fetchFeed]);
+
+  /** Cargar siguiente página de publicaciones */
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore) return;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const trimmed = debouncedQuery.trim();
+      const { posts: morePosts, hasMore: moreAvailable } = await getPosts(
+        category,
+        trimmed,
+        nextPage,
+        PAGE_SIZE,
+        activeCareer
+      );
+      setPosts((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const uniqueNew = morePosts.filter((p) => !existingIds.has(p.id));
+        return [...prev, ...uniqueNew];
+      });
+      setPage(nextPage);
+      setHasMore(moreAvailable);
+    } catch (err) {
+      console.error('Error cargando más publicaciones:', err);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   // Suscripción en tiempo real a posts (INSERT/DELETE) y likes (INSERT/DELETE)
   useEffect(() => {
@@ -92,8 +142,11 @@ export default function Home({
             const incoming = await getPostById(payload.new.id);
             if (!incoming) return;
 
-            // Respetar filtro de categoría y búsqueda activos
+            // Respetar filtro de categoría, carrera y búsqueda activos
             if (category && category !== 'Todos' && incoming.category !== category) {
+              return;
+            }
+            if (activeCareer && incoming.author?.career !== activeCareer) {
               return;
             }
             const trimmed = debouncedQuery.trim().toLowerCase();
@@ -146,7 +199,7 @@ export default function Home({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [category, debouncedQuery]);
+  }, [category, debouncedQuery, activeCareer]);
 
   // Cuando llega un nuevo post creado desde el modal o la caja rápida, insertarlo al inicio
   useEffect(() => {
@@ -192,6 +245,16 @@ export default function Home({
   const handleQuickSubmit = async (e) => {
     e.preventDefault();
     if (!quickContent.trim() || quickLoading) return;
+
+    // Cooldown anti-spam de 15 segundos
+    const lastPostAt = Number(localStorage.getItem('unefaplace_last_post_at') || 0);
+    const elapsed = Date.now() - lastPostAt;
+    if (elapsed < POST_COOLDOWN_MS) {
+      const waitSec = Math.ceil((POST_COOLDOWN_MS - elapsed) / 1000);
+      setQuickError(`Espera ${waitSec}s antes de volver a publicar.`);
+      return;
+    }
+
     setQuickLoading(true);
     setQuickError('');
     setQuickStatus(
@@ -212,6 +275,7 @@ export default function Home({
         category: quickCategory,
         imageUrl,
       });
+      localStorage.setItem('unefaplace_last_post_at', String(Date.now()));
       setQuickContent('');
       setQuickCategory('Apuntes');
       handleRemoveQuickImage();
@@ -229,6 +293,13 @@ export default function Home({
   const handleLikeUpdate = (postId, likesCount, isLiked) => {
     setPosts((prev) =>
       prev.map((p) => (p.id === postId ? { ...p, likesCount, isLiked } : p))
+    );
+  };
+
+  /** Actualizar estado de guardado localmente */
+  const handleSaveUpdate = (postId, isSaved) => {
+    setPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, isSaved } : p))
     );
   };
 
@@ -291,22 +362,24 @@ export default function Home({
                     <X size={15} />
                   </button>
                 </div>
-              ) : quickImagePreview && (
-                <div className="relative overflow-hidden rounded-xl border border-slate-200">
-                  <img
-                    src={quickImagePreview}
-                    alt="Vista previa"
-                    className="max-h-48 w-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleRemoveQuickImage}
-                    className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white hover:bg-black"
-                  >
-                    <Trash2 size={12} />
-                    Quitar
-                  </button>
-                </div>
+              ) : (
+                quickImagePreview && (
+                  <div className="relative overflow-hidden rounded-xl border border-slate-200">
+                    <img
+                      src={quickImagePreview}
+                      alt="Vista previa"
+                      className="max-h-48 w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRemoveQuickImage}
+                      className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white hover:bg-black"
+                    >
+                      <Trash2 size={12} />
+                      Quitar
+                    </button>
+                  </div>
+                )
               )}
 
               {quickError && <p className="text-xs text-red-500">{quickError}</p>}
@@ -384,8 +457,28 @@ export default function Home({
         )}
       </div>
 
-      {/* Filtro de categorías */}
-      <CategoryFilter selected={category} onChange={onCategoryChange} />
+      {/* Filtro de categorías + Toggle Solo mi carrera */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <CategoryFilter selected={category} onChange={onCategoryChange} />
+        </div>
+
+        {user?.career && (
+          <button
+            type="button"
+            onClick={() => setOnlyMyCareer((prev) => !prev)}
+            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              onlyMyCareer
+                ? 'border-blue-900 bg-blue-900 text-white shadow-sm'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+            title={`Filtrar solo publicaciones de ${user.career}`}
+          >
+            <GraduationCap size={14} />
+            <span>Solo mi carrera</span>
+          </button>
+        )}
+      </div>
 
       {/* Error */}
       {error && (
@@ -443,14 +536,19 @@ export default function Home({
           <p className="text-sm font-medium text-slate-500">
             {hasSearch
               ? `No encontramos publicaciones para "${debouncedQuery.trim()}"`
+              : onlyMyCareer
+              ? `Aún no hay publicaciones en esta categoría para ${user?.career}`
               : 'No hay publicaciones en esta categoría todavía'}
           </p>
-          {hasSearch && (
+          {(hasSearch || onlyMyCareer) && (
             <button
-              onClick={() => onSearchChange('')}
+              onClick={() => {
+                if (hasSearch) onSearchChange('');
+                if (onlyMyCareer) setOnlyMyCareer(false);
+              }}
               className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
             >
-              Limpiar búsqueda
+              Mostrar todas las publicaciones
             </button>
           )}
         </div>
@@ -461,9 +559,24 @@ export default function Home({
               key={post.id}
               post={post}
               onLikeUpdate={handleLikeUpdate}
+              onSaveUpdate={handleSaveUpdate}
               onDelete={handleDeletePost}
             />
           ))}
+
+          {hasMore && (
+            <div className="pt-2 text-center">
+              <button
+                type="button"
+                onClick={handleLoadMore}
+                disabled={loadingMore}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:opacity-50"
+              >
+                <ChevronDown size={15} />
+                {loadingMore ? 'Cargando más...' : 'Cargar más publicaciones'}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

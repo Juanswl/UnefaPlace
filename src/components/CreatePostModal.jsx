@@ -11,6 +11,7 @@ import { uploadPostAttachment, validatePostAttachment } from '../services/storag
 import { formatFileSize } from '../utils/fileOptimizer';
 
 const categorias = ['Apuntes', 'Avisos', 'Mercado', 'Dudas'];
+const POST_COOLDOWN_MS = 15000; // 15 segundos entre publicaciones
 
 export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
   const { user } = useAuth();
@@ -69,6 +70,15 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
       return;
     }
 
+    // Cooldown anti-spam de 15 segundos (compartido con la caja rápida de escritorio)
+    const lastPostAt = Number(localStorage.getItem('unefaplace_last_post_at') || 0);
+    const elapsed = Date.now() - lastPostAt;
+    if (elapsed < POST_COOLDOWN_MS) {
+      const waitSec = Math.ceil((POST_COOLDOWN_MS - elapsed) / 1000);
+      setError(`Espera ${waitSec}s antes de volver a publicar.`);
+      return;
+    }
+
     setLoading(true);
     setError('');
     setStatusText(
@@ -92,6 +102,7 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
         imageUrl,
       });
 
+      localStorage.setItem('unefaplace_last_post_at', String(Date.now()));
       setContent('');
       setCategory('Apuntes');
       handleRemoveAttachment();
@@ -106,7 +117,7 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-60 flex items-end justify-center sm:items-center sm:p-4">
       {/* Overlay oscuro */}
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"

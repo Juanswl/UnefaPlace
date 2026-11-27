@@ -2,15 +2,25 @@
  * Profile.jsx
  * Página de perfil público y propio (/profile y /profile/:username).
  * Muestra cabecera, bio, estadísticas (publicaciones y likes recibidos),
- * botón de Editar Perfil si pertenece al usuario logueado, y sus publicaciones.
+ * botón de Editar Perfil si pertenece al usuario logueado, sus publicaciones y sus guardados.
  */
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { BookOpen, GraduationCap, Mail, Edit3, ArrowLeft, Clock, MessageSquare } from 'lucide-react';
+import {
+  BookOpen,
+  GraduationCap,
+  Mail,
+  Edit3,
+  ArrowLeft,
+  Clock,
+  MessageSquare,
+  Bookmark,
+  LayoutGrid,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePresence } from '../context/PresenceContext';
 import { getProfileByUsername } from '../services/authService';
-import { getPostsByUser } from '../services/postService';
+import { getPostsByUser, getSavedPostsByUser } from '../services/postService';
 import { formatSemester, formatWhatsAppUrl } from '../lib/constants';
 import PostCard from '../components/PostCard';
 import PostSkeleton from '../components/PostSkeleton';
@@ -24,11 +34,19 @@ export default function Profile() {
 
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
+  const [savedPosts, setSavedPosts] = useState([]);
+  const [activeTab, setActiveTab] = useState('posts'); // 'posts' | 'saved'
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [loadingPosts, setLoadingPosts] = useState(true);
+  const [loadingSaved, setLoadingSaved] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
 
   const isOwnProfile = !username || (user && username === user.username);
+
+  // Resetear pestaña al cambiar de perfil
+  useEffect(() => {
+    setActiveTab('posts');
+  }, [username]);
 
   // Cargar datos del perfil (propio o ajeno)
   useEffect(() => {
@@ -83,16 +101,53 @@ export default function Profile() {
     };
   }, [profile?.id]);
 
-  /** Actualizar likes localmente */
+  // Cargar guardados solo cuando es perfil propio y se abre esa pestaña
+  useEffect(() => {
+    if (!isOwnProfile || activeTab !== 'saved' || !user?.id) return;
+
+    let active = true;
+    const fetchSaved = async () => {
+      setLoadingSaved(true);
+      try {
+        const data = await getSavedPostsByUser(user.id);
+        if (active) setSavedPosts(data);
+      } catch (err) {
+        console.error('Error cargando guardados:', err);
+      } finally {
+        if (active) setLoadingSaved(false);
+      }
+    };
+
+    fetchSaved();
+    return () => {
+      active = false;
+    };
+  }, [isOwnProfile, activeTab, user?.id]);
+
+  /** Actualizar likes localmente en ambas listas */
   const handleLikeUpdate = (postId, likesCount, isLiked) => {
     setPosts((prev) =>
       prev.map((p) => (p.id === postId ? { ...p, likesCount, isLiked } : p))
     );
+    setSavedPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, likesCount, isLiked } : p))
+    );
+  };
+
+  /** Actualizar estado de guardado (si se desmarca en 'saved', quitarlo de la lista) */
+  const handleSaveUpdate = (postId, isSaved) => {
+    setPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, isSaved } : p))
+    );
+    if (!isSaved) {
+      setSavedPosts((prev) => prev.filter((p) => p.id !== postId));
+    }
   };
 
   /** Remover post eliminado */
   const handleDeletePost = (postId) => {
     setPosts((prev) => prev.filter((p) => p.id !== postId));
+    setSavedPosts((prev) => prev.filter((p) => p.id !== postId));
   };
 
   /** Actualizar perfil tras editar */
@@ -264,12 +319,64 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* Publicaciones del usuario */}
-      <h3 className="text-sm font-semibold text-slate-500">
-        {isOwnProfile ? 'Mis publicaciones' : `Publicaciones de ${profile.full_name}`}
-      </h3>
+      {/* Pestañas si es perfil propio, o título simple si es perfil ajeno */}
+      {isOwnProfile ? (
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('posts')}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              activeTab === 'posts'
+                ? 'bg-blue-900 text-white'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <LayoutGrid size={14} />
+            <span>Mis publicaciones</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('saved')}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              activeTab === 'saved'
+                ? 'bg-blue-900 text-white'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Bookmark size={14} />
+            <span>Guardados</span>
+          </button>
+        </div>
+      ) : (
+        <h3 className="text-sm font-semibold text-slate-500">
+          Publicaciones de {profile.full_name}
+        </h3>
+      )}
 
-      {loadingPosts ? (
+      {/* Contenido de la pestaña activa */}
+      {activeTab === 'saved' && isOwnProfile ? (
+        loadingSaved ? (
+          <PostSkeleton count={2} />
+        ) : savedPosts.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center shadow-sm">
+            <p className="text-sm text-slate-400">
+              Aún no has guardado ninguna publicación o apunte.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {savedPosts.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                onLikeUpdate={handleLikeUpdate}
+                onSaveUpdate={handleSaveUpdate}
+                onDelete={handleDeletePost}
+              />
+            ))}
+          </div>
+        )
+      ) : loadingPosts ? (
         <PostSkeleton count={2} />
       ) : posts.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white py-10 text-center shadow-sm">
@@ -284,6 +391,7 @@ export default function Profile() {
               key={post.id}
               post={post}
               onLikeUpdate={handleLikeUpdate}
+              onSaveUpdate={handleSaveUpdate}
               onDelete={handleDeletePost}
             />
           ))}
