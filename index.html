@@ -14,5 +14,20 @@
   <body class="bg-slate-50 text-slate-900 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+  (function () {
+    const cleanNetlify = () => {
+      document.querySelectorAll('body > *').forEach((el) => {
+        if (el.id === 'root' || el.tagName === 'SCRIPT') return;
+        const html = (el.outerHTML || '').toLowerCase();
+        if (el.shadowRoot || html.includes('netlify')) {
+          el.remove();
+        }
+      });
+    };
+    cleanNetlify();
+    new MutationObserver(cleanNetlify).observe(document.body, { childList: true });
+  })();
+</script>
   </body>
 </html>
