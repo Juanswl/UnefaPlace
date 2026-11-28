@@ -38,7 +38,7 @@ function AuthLayout({
       <div className="mx-auto flex min-h-screen max-w-7xl justify-center">
         <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
 
-        <main className="mx-auto w-full max-w-lg px-4 pb-20 pt-[72px] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200 lg:bg-slate-50/40 lg:px-6 lg:py-6">
+        <main className="mx-auto w-full max-w-lg px-4 pb-20 pt-18 lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200 lg:bg-slate-50/40 lg:px-6 lg:py-6">
           {children}
         </main>
 

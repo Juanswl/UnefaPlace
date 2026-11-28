@@ -53,7 +53,7 @@ export default function Register() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
       <div className="w-full max-w-sm lg:grid lg:max-w-4xl lg:grid-cols-2 lg:overflow-hidden lg:rounded-3xl lg:border lg:border-slate-200 lg:bg-white lg:shadow-xl">
         {/* Panel izquierdo institucional (solo escritorio) */}
-        <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#1E3A8A] via-[#13315C] to-[#0B2545] p-10 text-white">
+        <div className="hidden lg:flex flex-col justify-between bg-linear-to-br from-[#1E3A8A] via-[#13315C] to-[#0B2545] p-10 text-white">
           <AppLogo variant="full" theme="dark" size={44} />
 
           <div className="space-y-4">
