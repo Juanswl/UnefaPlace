@@ -2,8 +2,8 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B2545" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
     <meta name="description" content="UnefaPlace - Red social universitaria UNEFA" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -15,8 +15,13 @@
         try {
           var saved = localStorage.getItem('unefaplace-theme');
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
+          var isDark = saved === 'dark' || (!saved && prefersDark);
+          if (isDark) {
             document.documentElement.classList.add('dark');
+          }
+          var metaTheme = document.getElementById('theme-color-meta');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', isDark ? '#0A0A0A' : '#ffffff');
           }
         } catch (e) {}
       })();

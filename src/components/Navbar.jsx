@@ -1,7 +1,7 @@
 /**
  * Navbar.jsx
  * Barra de navegación superior fija para móvil (< lg).
- * Muestra el logo oficial, campana de notificaciones y botón de cerrar sesión.
+ * Muestra el logo oficial, botón de tema, campana de notificaciones y cerrar sesión.
  */
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -72,7 +72,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/85 text-slate-900 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/85 dark:text-zinc-100 lg:hidden">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/85 pt-[env(safe-area-inset-top)] text-slate-900 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/85 dark:text-zinc-100 lg:hidden">
       <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
         {/* Logo oficial + nombre */}
         <Link to="/" className="flex items-center">

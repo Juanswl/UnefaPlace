@@ -3,11 +3,13 @@
  * Contexto global de tema ('light' | 'dark') para UnefaPlace.
  * Persiste la preferencia en localStorage ('unefaplace-theme'),
  * respeta prefers-color-scheme si no hay preferencia guardada
- * y sincroniza la clase `dark` en document.documentElement.
+ * y sincroniza la clase `dark` en document.documentElement y theme-color.
  */
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const STORAGE_KEY = 'unefaplace-theme';
+const DARK_THEME_COLOR = '#0A0A0A';
+const LIGHT_THEME_COLOR = '#ffffff';
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'light';
@@ -35,11 +37,21 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
+    const isDark = theme === 'dark';
+
+    if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
+
+    const metaTheme =
+      document.getElementById('theme-color-meta') ||
+      document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
+    }
+
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
