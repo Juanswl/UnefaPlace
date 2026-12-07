@@ -72,47 +72,49 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/85 pt-[env(safe-area-inset-top)] text-slate-900 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/85 dark:text-zinc-100 lg:hidden">
-      <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
-        {/* Logo oficial + nombre */}
-        <Link to="/" className="flex items-center">
-          <AppLogo variant="full" theme={isDark ? 'dark' : 'light'} size={28} />
-        </Link>
-
-        {/* Acciones: Tema + Notificaciones + Cerrar sesión */}
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-            title={isDark ? 'Modo claro' : 'Modo oscuro'}
-          >
-            {isDark ? <Sun size={19} /> : <Moon size={19} />}
-          </button>
-
-          <Link
-            to="/notifications"
-            className="relative rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            aria-label="Notificaciones"
-          >
-            <Bell size={20} />
-            {unreadCount > 0 && (
-              <span
-                className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]"
-                title={`${unreadCount} sin leer`}
-              />
-            )}
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/75 text-slate-900 backdrop-blur-lg dark:border-zinc-800/80 dark:bg-[#0A0A0A]/75 dark:text-zinc-100 lg:hidden">
+      <div className="mx-auto flex max-w-lg items-center justify-between px-4 pt-[env(safe-area-inset-top)]">
+        <div className="flex h-14 w-full items-center justify-between">
+          {/* Logo oficial + nombre */}
+          <Link to="/" className="flex items-center">
+            <AppLogo variant="full" theme={isDark ? 'dark' : 'light'} size={28} />
           </Link>
 
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            aria-label="Cerrar sesión"
-          >
-            <LogOut size={18} />
-            <span className="hidden sm:inline">Salir</span>
-          </button>
+          {/* Acciones: Tema + Notificaciones + Cerrar sesión */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              title={isDark ? 'Modo claro' : 'Modo oscuro'}
+            >
+              {isDark ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
+
+            <Link
+              to="/notifications"
+              className="relative rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              aria-label="Notificaciones"
+            >
+              <Bell size={20} />
+              {unreadCount > 0 && (
+                <span
+                  className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]"
+                  title={`${unreadCount} sin leer`}
+                />
+              )}
+            </Link>
+
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              aria-label="Cerrar sesión"
+            >
+              <LogOut size={18} />
+              <span className="hidden sm:inline">Salir</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>
