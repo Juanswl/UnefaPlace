@@ -21,6 +21,7 @@ import { usePresence } from '../context/PresenceContext';
 import { toggleLike, toggleSavePost, reportPost, deletePost } from '../services/postService';
 import { categoriaBadge, formatSemester, formatRelativeTime, formatWhatsAppUrl } from '../lib/constants';
 import { isPdfUrl, extractPdfName } from '../utils/fileOptimizer';
+import Avatar from '../components/Avatar';
 
 const REPORT_REASONS = ['Spam o publicidad', 'Contenido ofensivo', 'Información falsa'];
 
@@ -170,10 +171,11 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
       <div className="flex items-start gap-3">
         {/* Avatar */}
         <Link to={profileUrl} className="relative shrink-0 pt-0.5">
-          <img
+          <Avatar
             src={author?.avatar_url}
-            alt={author?.full_name}
-            className="h-10 w-10 rounded-full bg-slate-200 object-cover dark:bg-zinc-800"
+            name={author?.full_name}
+            sizeClass="h-10 w-10"
+            textClass="text-xs"
           />
           {isUserOnline(post.user_id) && (
             <span
@@ -347,7 +349,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 <img
                   src={post.image_url}
                   alt="Imagen del post"
-                  className="max-h-[440px] w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
+                  className="max-h-110 w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
                   loading="lazy"
                 />
               )}
@@ -359,7 +361,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
             <button
               type="button"
               onClick={handleLike}
-              className={`inline-flex min-h-[36px] touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 isLiked
                   ? 'text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
                   : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
@@ -373,7 +375,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
             <button
               type="button"
               onClick={() => navigate(`/post/${post.id}`)}
-              className="inline-flex min-h-[36px] touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label="Ver comentarios"
             >
               <MessageCircle size={18} />
@@ -384,7 +386,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
               <button
                 type="button"
                 onClick={handleToggleSave}
-                className={`inline-flex min-h-[36px] touch-manipulation select-none items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-colors ${
+                className={`inline-flex min-h-9 touch-manipulation select-none items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-colors ${
                   isSaved
                     ? 'text-[#0B2545] hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-zinc-800'
                     : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
@@ -401,7 +403,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
               >
                 <MessageSquare size={14} />
                 <span>WhatsApp</span>

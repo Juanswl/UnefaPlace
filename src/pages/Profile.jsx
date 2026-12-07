@@ -29,6 +29,7 @@ import { formatSemester, formatWhatsAppUrl } from '../lib/constants';
 import PostCard from '../components/PostCard';
 import PostSkeleton from '../components/PostSkeleton';
 import EditProfileModal from '../components/EditProfileModal';
+import Avatar from '../components/Avatar';
 
 export default function Profile() {
   const { username } = useParams();
@@ -224,10 +225,12 @@ export default function Profile() {
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-4">
             <div className="relative shrink-0">
-              <img
+              <Avatar
                 src={profile.avatar_url}
-                alt={profile.full_name}
-                className="h-16 w-16 rounded-full border border-slate-200 bg-slate-200 object-cover dark:border-zinc-700 dark:bg-zinc-800"
+                name={profile.full_name}
+                sizeClass="h-16 w-16"
+                textClass="text-lg"
+                className="border border-slate-200 dark:border-zinc-700"
               />
               {online && (
                 <span

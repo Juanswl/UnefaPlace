@@ -1,7 +1,7 @@
 /**
  * postService.js
  * Servicio de publicaciones, comentarios, guardados y reportes con Supabase.
- * Realiza consultas reales a las tablas: posts, profiles, likes, comments, saved_posts, reports.
+ * Realiza consultas reales a las tablas: posts, profiles, likes, comments, comment_likes, saved_posts, reports.
  */
 import supabase from '../lib/supabaseClient';
 import { createNotification } from './notificationService';
@@ -111,6 +111,19 @@ function enrichPost(post, currentUserId) {
       ? (post.saved_posts || []).some((s) => s.user_id === currentUserId)
       : false,
     commentsCount: post.comments?.length || 0,
+  };
+}
+
+/**
+ * Enriquece un comentario crudo con parent_id normalizado, likesCount e isLiked.
+ */
+function enrichComment(comment, currentUserId) {
+  const likes = Array.isArray(comment.comment_likes) ? comment.comment_likes : [];
+  return {
+    ...comment,
+    parent_id: comment.parent_id || null,
+    likesCount: likes.length,
+    isLiked: currentUserId ? likes.some((l) => l.user_id === currentUserId) : false,
   };
 }
 
@@ -292,9 +305,9 @@ export async function toggleLike(postId, _userId, postOwnerId) {
     const { error } = await supabase
       .from('likes')
       .insert({ post_id: postId, user_id: userId });
-    if (error) throw error;
+    if (error && error.code !== '23505') throw error;
 
-    if (postOwnerId && postOwnerId !== userId) {
+    if (!error && postOwnerId && postOwnerId !== userId) {
       try {
         await createNotification({
           userId: postOwnerId,
@@ -345,7 +358,7 @@ export async function toggleSavePost(postId) {
     const { error } = await supabase
       .from('saved_posts')
       .insert({ post_id: postId, user_id: userId });
-    if (error) throw error;
+    if (error && error.code !== '23505') throw error;
     return { isSaved: true };
   }
 }
@@ -396,25 +409,27 @@ export async function reportPost({ postId, reason }) {
 }
 
 /**
- * Obtener los comentarios de un post con datos del autor.
+ * Obtener los comentarios de un post con datos del autor, hilo (parent_id) y likes.
  */
 export async function getComments(postId) {
   if (!postId) return [];
 
+  const currentUserId = await getCurrentUserId();
+
   const { data, error } = await supabase
     .from('comments')
-    .select(`*, author:profiles!user_id(${PROFILE_FIELDS})`)
+    .select(`*, author:profiles!user_id(${PROFILE_FIELDS}), comment_likes(user_id)`)
     .eq('post_id', postId)
     .order('created_at', { ascending: true });
 
   if (error) throw error;
-  return data || [];
+  return (data || []).map((comment) => enrichComment(comment, currentUserId));
 }
 
 /**
- * Agregar un comentario a un post y generar notificación si aplica.
+ * Agregar un comentario (o respuesta en hilo si se pasa parentId) y generar notificación si aplica.
  */
-export async function addComment({ postId, content, postOwnerId }) {
+export async function addComment({ postId, content, postOwnerId, parentId = null }) {
   const userId = await requireUserId();
   if (!postId) throw new Error('ID de publicación inválido.');
 
@@ -426,10 +441,17 @@ export async function addComment({ postId, content, postOwnerId }) {
     throw new Error(`El comentario supera el límite de ${MAX_COMMENT_LENGTH} caracteres.`);
   }
 
+  const cleanParentId = parentId ? String(parentId).trim() : null;
+
   const { data, error } = await supabase
     .from('comments')
-    .insert({ post_id: postId, user_id: userId, content: cleanContent })
-    .select(`*, author:profiles!user_id(${PROFILE_FIELDS})`)
+    .insert({
+      post_id: postId,
+      user_id: userId,
+      content: cleanContent,
+      parent_id: cleanParentId,
+    })
+    .select(`*, author:profiles!user_id(${PROFILE_FIELDS}), comment_likes(user_id)`)
     .single();
 
   if (error) throw error;
@@ -447,7 +469,46 @@ export async function addComment({ postId, content, postOwnerId }) {
     }
   }
 
-  return data;
+  return enrichComment(data, userId);
+}
+
+/**
+ * Alternar reacción/like en un comentario de forma idempotente.
+ */
+export async function toggleCommentLike(commentId) {
+  const userId = await requireUserId();
+  if (!commentId) throw new Error('ID de comentario inválido.');
+
+  const { data: existing, error: findError } = await supabase
+    .from('comment_likes')
+    .select('id')
+    .eq('comment_id', commentId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (findError) throw findError;
+
+  if (existing) {
+    const { error } = await supabase.from('comment_likes').delete().eq('id', existing.id);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase
+      .from('comment_likes')
+      .insert({ comment_id: commentId, user_id: userId });
+    if (error && error.code !== '23505') throw error;
+  }
+
+  const { count, error: countError } = await supabase
+    .from('comment_likes')
+    .select('*', { count: 'exact', head: true })
+    .eq('comment_id', commentId);
+
+  if (countError) throw countError;
+
+  return {
+    likesCount: count || 0,
+    isLiked: !existing,
+  };
 }
 
 /**
@@ -467,19 +528,21 @@ export async function deleteComment(commentId) {
 }
 
 /**
- * Obtener un comentario por su ID con datos del autor (para Realtime).
+ * Obtener un comentario por su ID con datos del autor y likes (para Realtime).
  */
 export async function getCommentById(commentId) {
   if (!commentId) return null;
 
+  const currentUserId = await getCurrentUserId();
+
   const { data, error } = await supabase
     .from('comments')
-    .select(`*, author:profiles!user_id(${PROFILE_FIELDS})`)
+    .select(`*, author:profiles!user_id(${PROFILE_FIELDS}), comment_likes(user_id)`)
     .eq('id', commentId)
     .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return data ? enrichComment(data, currentUserId) : null;
 }
 
 /**
