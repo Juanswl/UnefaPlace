@@ -16,19 +16,19 @@
 1. **RLS obligatorio:** Todas las tablas (`profiles`, `posts`, `comments`, `likes`, `saved_posts`, `notifications`, `reports`) tienen `ROW LEVEL SECURITY` habilitado. Nunca deshabilitar RLS ni crear políticas duplicadas.
 2. **Sin acceso anónimo de lectura:** Todas las políticas de lectura (`SELECT`) están restringidas a `TO authenticated`. **Prohibido** crear políticas `FOR SELECT TO public` o `TO anon`.
 3. **Protección de `is_admin` (Escalada de privilegios bloqueada):**
-   - El rol `authenticated` y `anon` tienen revocado el permiso `UPDATE (is_admin)` sobre `public.profiles`.
-   - Existe el trigger `trg_prevent_is_admin_escalation` (`public.prevent_is_admin_escalation()`) que bloquea cualquier cambio en `is_admin` cuando `auth.role() IN ('authenticated', 'anon')`.
-   - **Nunca** incluir `is_admin` en payloads de actualización desde el frontend ni modificar dicho trigger para usar `current_user` (dentro de `SECURITY DEFINER`, `current_user` es el owner de la función, no el rol del JWT).
+  - El rol `authenticated` y `anon` tienen revocado el permiso `UPDATE (is_admin)` sobre `public.profiles`.
+  - Existe el trigger `trg_prevent_is_admin_escalation` (`public.prevent_is_admin_escalation()`) que bloquea cualquier cambio en `is_admin` cuando `auth.role() IN ('authenticated', 'anon')`.
+  - **Nunca** incluir `is_admin` en payloads de actualización desde el frontend ni modificar dicho trigger para usar `current_user` (dentro de `SECURITY DEFINER`, `current_user` es el owner de la función, no el rol del JWT).
 4. **Trigger de registro (`handle_new_user`):**
-   - Está blindado con `SET search_path = public`, normalización de `username` a minúsculas alfanuméricas/guion bajo, manejo de colisiones (`unique_violation`) y validación de `semester` (`1..10`). No reemplazarlo por inserciones manuales en `profiles` desde el frontend al registrarse.
+  - Está blindado con `SET search_path = public`, normalización de `username` a minúsculas alfanuméricas/guion bajo, manejo de colisiones (`unique_violation`) y validación de `semester` (`1..10`). No reemplazarlo por inserciones manuales en `profiles` desde el frontend al registrarse.
 
 ### Capa de Servicios (`src/services/`)
 1. **Allowlist en actualizaciones (`authService.js`):**
-   - `updateProfile(userId, updates)` filtra estrictamente mediante `ALLOWED_PROFILE_UPDATES = ['full_name', 'career', 'semester', 'bio', 'avatar_url']`. No volver a usar spread abierto `{ ...updates }` directo a Supabase.
+  - `updateProfile(userId, updates)` filtra estrictamente mediante `ALLOWED_PROFILE_UPDATES = ['full_name', 'career', 'semester', 'bio', 'avatar_url']`. No volver a usar spread abierto `{ ...updates }` directo a Supabase.
 2. **Consultas públicas con columnas explícitas:**
-   - Para perfiles públicos (`getProfileByUsername`, `searchProfiles`, `getRecentProfiles`), usar `PUBLIC_PROFILE_FIELDS` (`id, full_name, username, career, semester, avatar_url, bio`) en lugar de `select('*')`.
+  - Para perfiles públicos (`getProfileByUsername`, `searchProfiles`, `getRecentProfiles`), usar `PUBLIC_PROFILE_FIELDS` (`id, full_name, username, career, semester, avatar_url, bio`) en lugar de `select('*')`.
 3. **Sanitización en filtros PostgREST:**
-   - En `searchProfiles`, limpiar caracteres especiales de PostgREST (`, ( ) . % \ _`) antes de construir filtros `.or(...)`.
+  - En `searchProfiles`, limpiar caracteres especiales de PostgREST (`, ( ) . % \ _`) antes de construir filtros `.or(...)`.
 
 ---
 
@@ -50,15 +50,17 @@
 ## 4. Instrucciones para el Asistente / Agente (Antigravity)
 - **No reescribir archivos completos sin necesidad:** Hacer cambios puntuales y conservar las validaciones de seguridad descritas arriba.
 - **Validar siempre entrada de usuario:** Aplicar `.trim()`, normalización de minúsculas en correos/usernames y validación de tipos/rangos antes de llamar a Supabase.
-- **Pendiente de auditar (Ronda 2):** Revisar y endurecer los servicios de `posts`, `comments`, `likes`, `saved_posts`, `notifications`, `reports` y políticas/rutas de Supabase Storage (`avatars`, `post-images`). Si se modifican esos módulos, aplicar el mismo estándar de *allowlists*, columnas explícitas y validación de permisos.
+- **Estado de auditoría (Ronda 2 — Completada):** Se auditaron y endurecieron los servicios de `posts`, `comments`, `likes`, `saved_posts`, `notifications`, `reports` y las políticas/rutas de Supabase Storage (`avatars`, `post-images`). Cualquier nueva modificación en esos módulos debe mantener las *allowlists*, columnas explícitas y validaciones de permisos.
 
-## Auditoría y blindaje — Ronda 2 (Pre-Beta)
+---
+
+## 5. Auditoría y Blindaje — Ronda 2 (Pre-Beta)
 
 ### Frontend y servicios
 - **Identidad y sesión:** Las mutaciones en servicios (`postService.js`, `notificationService.js`) exigen sesión activa (`getSession()`) en vez de confiar en IDs pasados por parámetros; `AuthContext.jsx` preserva perfil previo o metadatos mínimos ante fallos transitorios de red/trigger, centraliza la carga en `onAuthStateChange` y protege `id`, `email` e `is_admin` en memoria.
 - **Limpieza de estado en sesión:** `App.jsx` reinicia estados temporales (`showModal`, `newPost`, `category`, `searchInput`) al cerrar sesión y monta `CreatePostModal` solo con usuario autenticado.
 - **Entradas, búsquedas y archivos:** En `postService.js` se sanitiza y acota la búsqueda (`sanitizeSearchTerm`, escapando `%`, `_` y `\`), se valida `.trim()`, longitudes máximas y categorías permitidas, y se restringe `image_url` al bucket oficial `post-images` (borrando en Storage solo rutas bajo `${userId}/`).
-- **Concurrencia y notificaciones:** `PostCard.jsx` usa `useRef` (`likeInFlightRef`, `saveInFlightRef`) para frenar clics rápidos duplicados; `toggleLike` y `toggleSavePost` tratan `23505` de forma idempotente; las notificaciones en `notificationService.js` toman `actor_id` de sesión, filtran por `user_id` autenticado, acotan límites y aíslan fallos en `try/catch` sin romper likes ni comentarios.
+- **Concurrencia y notificaciones:** `PostCard.jsx` usa `useRef` (`likeInFlightRef`, `saveInFlightRef`, `lastLikeTimeRef`) junto con `touch-manipulation select-none` y protección en `useEffect` para frenar clics rápidos/rebotes táctiles y evitar que actualizaciones externas pisen el estado en vuelo; `toggleLike` y `toggleSavePost` tratan `23505` de forma idempotente; las notificaciones en `notificationService.js` toman `actor_id` de sesión, filtran por `user_id` autenticado, acotan límites y aíslan fallos en `try/catch` sin romper likes ni comentarios.
 
 ### Base de datos y Storage (Supabase)
 - **Integridad:** Restricciones `UNIQUE` en `likes` y `saved_posts` para prevenir duplicados por concurrencia.

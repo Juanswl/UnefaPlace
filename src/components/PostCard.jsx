@@ -35,9 +35,10 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // Candados síncronos para evitar peticiones duplicadas ante clics rápidos
+  // Candados síncronos y anti-rebote táctil para evitar doble disparo en móvil
   const likeInFlightRef = useRef(false);
   const saveInFlightRef = useRef(false);
+  const lastLikeTimeRef = useRef(0);
 
   // Estado de reporte
   const [showReportBox, setShowReportBox] = useState(false);
@@ -45,11 +46,15 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   const [reporting, setReporting] = useState(false);
   const [reportDone, setReportDone] = useState(false);
 
-  // Sincronizar con actualizaciones en tiempo real desde el padre
+  // Sincronizar con actualizaciones en tiempo real desde el padre solo si no hay acción en vuelo
   useEffect(() => {
-    setLikesCount(post.likesCount || 0);
-    setIsLiked(post.isLiked || false);
-    setIsSaved(post.isSaved || false);
+    if (!likeInFlightRef.current) {
+      setLikesCount(post.likesCount || 0);
+      setIsLiked(post.isLiked || false);
+    }
+    if (!saveInFlightRef.current) {
+      setIsSaved(post.isSaved || false);
+    }
   }, [post.likesCount, post.isLiked, post.isSaved]);
 
   const author = post.author;
@@ -59,10 +64,14 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   const profileUrl = author?.username ? `/profile/${author.username}` : '/profile';
   const whatsappUrl = post.category === 'Mercado' ? formatWhatsAppUrl(author?.phone) : null;
 
-  /** Optimistic UI para likes: bloquea peticiones paralelas y revierte solo si hay error */
-  const handleLike = async () => {
-    if (!user || likeInFlightRef.current) return;
+  /** Optimistic UI para likes: bloquea rebotes táctiles, peticiones paralelas y pisado Realtime */
+  const handleLike = async (e) => {
+    e?.preventDefault();
+    const now = Date.now();
+    if (!user || likeInFlightRef.current || now - lastLikeTimeRef.current < 400) return;
+
     likeInFlightRef.current = true;
+    lastLikeTimeRef.current = now;
 
     const prevLiked = isLiked;
     const prevCount = likesCount;
@@ -91,7 +100,8 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   };
 
   /** Optimistic UI para guardar publicación en marcadores */
-  const handleToggleSave = async () => {
+  const handleToggleSave = async (e) => {
+    e?.preventDefault();
     if (!user || saveInFlightRef.current) return;
     saveInFlightRef.current = true;
 
@@ -204,6 +214,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
               </span>
               {canDelete && !confirmDelete && (
                 <button
+                  type="button"
                   onClick={() => setConfirmDelete(true)}
                   className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                   aria-label="Eliminar publicación"
@@ -214,6 +225,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
               )}
               {user && !isOwner && (
                 <button
+                  type="button"
                   onClick={() => setShowReportBox((prev) => !prev)}
                   className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:text-zinc-500 dark:hover:bg-amber-950/50 dark:hover:text-amber-400"
                   aria-label="Reportar publicación"
@@ -233,6 +245,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
               </span>
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setConfirmDelete(false)}
                   disabled={deleting}
                   className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -240,6 +253,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                   Cancelar
                 </button>
                 <button
+                  type="button"
                   onClick={handleConfirmDelete}
                   disabled={deleting}
                   className="rounded-lg bg-red-600 px-2.5 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
@@ -275,6 +289,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => setShowReportBox(false)}
                       disabled={reporting}
                       className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -282,6 +297,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                       Cancelar
                     </button>
                     <button
+                      type="button"
                       onClick={handleSendReport}
                       disabled={reporting}
                       className="rounded-lg bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
@@ -331,7 +347,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 <img
                   src={post.image_url}
                   alt="Imagen del post"
-                  className="max-h-110 w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
+                  className="max-h-[440px] w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
                   loading="lazy"
                 />
               )}
@@ -341,8 +357,9 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
           {/* Barra de acciones equilibrada en una sola línea */}
           <div className="mt-2.5 flex items-center gap-1.5">
             <button
+              type="button"
               onClick={handleLike}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[36px] touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 isLiked
                   ? 'text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
                   : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
@@ -354,8 +371,9 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
             </button>
 
             <button
+              type="button"
               onClick={() => navigate(`/post/${post.id}`)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="inline-flex min-h-[36px] touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label="Ver comentarios"
             >
               <MessageCircle size={18} />
@@ -364,8 +382,9 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
 
             {user && (
               <button
+                type="button"
                 onClick={handleToggleSave}
-                className={`inline-flex min-h-9 items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-colors ${
+                className={`inline-flex min-h-[36px] touch-manipulation select-none items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-colors ${
                   isSaved
                     ? 'text-[#0B2545] hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-zinc-800'
                     : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
@@ -382,7 +401,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                className="ml-auto inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
               >
                 <MessageSquare size={14} />
                 <span>WhatsApp</span>
