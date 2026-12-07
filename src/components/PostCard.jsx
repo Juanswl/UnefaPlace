@@ -4,7 +4,7 @@
  * Incluye Optimistic UI en likes y guardados, enlaces al perfil del autor,
  * fechas relativas, reporte comunitario y eliminación (propia o de admin).
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Heart,
@@ -35,6 +35,10 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Candados síncronos para evitar peticiones duplicadas ante clics rápidos
+  const likeInFlightRef = useRef(false);
+  const saveInFlightRef = useRef(false);
+
   // Estado de reporte
   const [showReportBox, setShowReportBox] = useState(false);
   const [reportReason, setReportReason] = useState(REPORT_REASONS[0]);
@@ -55,9 +59,10 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   const profileUrl = author?.username ? `/profile/${author.username}` : '/profile';
   const whatsappUrl = post.category === 'Mercado' ? formatWhatsAppUrl(author?.phone) : null;
 
-  /** Optimistic UI para likes: actualiza al instante y revierte solo si hay error */
+  /** Optimistic UI para likes: bloquea peticiones paralelas y revierte solo si hay error */
   const handleLike = async () => {
-    if (!user) return;
+    if (!user || likeInFlightRef.current) return;
+    likeInFlightRef.current = true;
 
     const prevLiked = isLiked;
     const prevCount = likesCount;
@@ -74,16 +79,21 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
       setIsLiked(result.isLiked);
       if (onLikeUpdate) onLikeUpdate(post.id, result.likesCount, result.isLiked);
     } catch (err) {
-      console.error('Error al dar like:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error al dar like:', err);
+      }
       setIsLiked(prevLiked);
       setLikesCount(prevCount);
       if (onLikeUpdate) onLikeUpdate(post.id, prevCount, prevLiked);
+    } finally {
+      likeInFlightRef.current = false;
     }
   };
 
   /** Optimistic UI para guardar publicación en marcadores */
   const handleToggleSave = async () => {
-    if (!user) return;
+    if (!user || saveInFlightRef.current) return;
+    saveInFlightRef.current = true;
 
     const prevSaved = isSaved;
     const nextSaved = !prevSaved;
@@ -92,13 +102,17 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
     if (onSaveUpdate) onSaveUpdate(post.id, nextSaved);
 
     try {
-      const result = await toggleSavePost(post.id, user.id);
+      const result = await toggleSavePost(post.id);
       setIsSaved(result.isSaved);
       if (onSaveUpdate) onSaveUpdate(post.id, result.isSaved);
     } catch (err) {
-      console.error('Error al guardar post:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error al guardar post:', err);
+      }
       setIsSaved(prevSaved);
       if (onSaveUpdate) onSaveUpdate(post.id, prevSaved);
+    } finally {
+      saveInFlightRef.current = false;
     }
   };
 
@@ -108,7 +122,6 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
     setReporting(true);
     try {
       await reportPost({
-        reporterId: user.id,
         postId: post.id,
         reason: reportReason,
       });
@@ -118,7 +131,9 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
         setReportDone(false);
       }, 1500);
     } catch (err) {
-      console.error('Error al reportar post:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error al reportar post:', err);
+      }
     } finally {
       setReporting(false);
     }
@@ -132,7 +147,9 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
       await deletePost(post.id, post.image_url);
       if (onDelete) onDelete(post.id);
     } catch (err) {
-      console.error('Error eliminando post:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error eliminando post:', err);
+      }
       setDeleting(false);
       setConfirmDelete(false);
     }
@@ -314,7 +331,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 <img
                   src={post.image_url}
                   alt="Imagen del post"
-                  className="max-h-[440px] w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
+                  className="max-h-110 w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
                   loading="lazy"
                 />
               )}
@@ -325,7 +342,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
           <div className="mt-2.5 flex items-center gap-1.5">
             <button
               onClick={handleLike}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 isLiked
                   ? 'text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
                   : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
@@ -338,7 +355,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
 
             <button
               onClick={() => navigate(`/post/${post.id}`)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label="Ver comentarios"
             >
               <MessageCircle size={18} />
@@ -348,7 +365,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
             {user && (
               <button
                 onClick={handleToggleSave}
-                className={`inline-flex min-h-[36px] items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-colors ${
                   isSaved
                     ? 'text-[#0B2545] hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-zinc-800'
                     : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
@@ -365,7 +382,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
               >
                 <MessageSquare size={14} />
                 <span>WhatsApp</span>

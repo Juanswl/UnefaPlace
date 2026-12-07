@@ -6,6 +6,17 @@
 import supabase from '../lib/supabaseClient';
 import { createNotification } from './notificationService';
 
+// ─── Constantes y validaciones ────────────────────────────────
+
+const PROFILE_FIELDS = 'id, full_name, username, career, semester, avatar_url, phone, shift';
+
+const ALLOWED_CATEGORIES = ['Apuntes', 'Avisos', 'Mercado', 'Dudas', 'General'];
+const MAX_SEARCH_LENGTH = 100;
+const MAX_POST_LENGTH = 2000;
+const MAX_COMMENT_LENGTH = 500;
+const MAX_REPORT_REASON_LENGTH = 300;
+const POST_IMAGES_PUBLIC_SEGMENT = '/storage/v1/object/public/post-images/';
+
 // ─── Helpers ───────────────────────────────────────────────────
 
 /** Obtener el ID del usuario autenticado actualmente (desde la sesión local). */
@@ -16,8 +27,75 @@ async function getCurrentUserId() {
   return session?.user?.id || null;
 }
 
-/** Cadena de columnas para el join con profiles. */
-const PROFILE_FIELDS = 'id, full_name, username, career, semester, avatar_url, phone, shift';
+/** Exigir sesión activa para operaciones de escritura. */
+async function requireUserId() {
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    throw new Error('Debes iniciar sesión para realizar esta acción.');
+  }
+  return userId;
+}
+
+/** Escapar comodines de LIKE/ILIKE y caracteres especiales para evitar búsquedas amplias o ruido. */
+function sanitizeSearchTerm(rawTerm) {
+  return String(rawTerm || '')
+    .trim()
+    .slice(0, MAX_SEARCH_LENGTH)
+    .replace(/[\\%_]/g, '\\$&');
+}
+
+/** Validar que una URL de imagen pertenezca al bucket público `post-images` de este proyecto. */
+function validatePostImageUrl(imageUrl) {
+  if (!imageUrl) return null;
+
+  const trimmedUrl = String(imageUrl).trim();
+  if (!trimmedUrl) return null;
+
+  const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
+  const expectedPrefix = supabaseUrl ? `${supabaseUrl}${POST_IMAGES_PUBLIC_SEGMENT}` : null;
+
+  let parsed;
+  try {
+    parsed = new URL(trimmedUrl);
+  } catch {
+    throw new Error('La URL de la imagen no es válida.');
+  }
+
+  if (parsed.protocol !== 'https:') {
+    throw new Error('Solo se permiten URLs HTTPS para imágenes de publicaciones.');
+  }
+
+  if (expectedPrefix) {
+    if (!trimmedUrl.startsWith(expectedPrefix)) {
+      throw new Error('La imagen debe pertenecer al almacenamiento oficial de UnefaPlace.');
+    }
+  } else if (!parsed.pathname.includes('/post-images/')) {
+    throw new Error('Ruta de imagen no permitida.');
+  }
+
+  return trimmedUrl;
+}
+
+/** Extraer ruta interna del bucket `post-images` si la URL pertenece al bucket. */
+function extractPostImagePath(imageUrl) {
+  if (!imageUrl) return null;
+  const marker = '/post-images/';
+  const idx = String(imageUrl).indexOf(marker);
+  if (idx === -1) return null;
+
+  const rawPath = String(imageUrl)
+    .slice(idx + marker.length)
+    .split('?')[0]
+    .split('#')[0];
+
+  if (!rawPath || rawPath.includes('..')) return null;
+
+  try {
+    return decodeURIComponent(rawPath);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Enriquece un post crudo (con joins) con likesCount, isLiked, isSaved y commentsCount.
@@ -40,42 +118,37 @@ function enrichPost(post, currentUserId) {
 
 /**
  * Obtener posts paginados, enriquecidos con datos del autor, likes, guardados y conteo de comentarios.
- * @param {string} [category] - filtrar por categoría (omitir o 'Todos' para todos)
- * @param {string} [searchQuery] - filtrar por palabras clave en el contenido
- * @param {number} [page=0] - índice de página (empieza en 0)
- * @param {number} [pageSize=15] - cantidad de posts por página
- * @param {string} [career=''] - filtrar por carrera del autor (ej. 'Ing. de Sistemas')
- * @returns {Promise<{ posts: Array, hasMore: boolean }>}
  */
 export async function getPosts(category, searchQuery = '', page = 0, pageSize = 15, career = '') {
   const currentUserId = await getCurrentUserId();
-  const from = page * pageSize;
-  const to = from + pageSize - 1;
+  const safePage = Number.isInteger(page) && page >= 0 ? page : 0;
+  const safePageSize =
+    Number.isInteger(pageSize) && pageSize > 0 ? Math.min(pageSize, 50) : 15;
 
-  // Si hay filtro por carrera, usamos !inner para filtrar por el perfil del autor
+  const from = safePage * safePageSize;
+  const to = from + safePageSize - 1;
+
   const authorJoin = career
     ? `author:profiles!user_id!inner(${PROFILE_FIELDS})`
     : `author:profiles!user_id(${PROFILE_FIELDS})`;
 
   let query = supabase
     .from('posts')
-    .select(
-      `*, ${authorJoin}, likes(user_id), comments(id), saved_posts(user_id)`
-    )
+    .select(`*, ${authorJoin}, likes(user_id), comments(id), saved_posts(user_id)`)
     .order('created_at', { ascending: false })
     .range(from, to);
 
-  if (category && category !== 'Todos') {
+  if (category && category !== 'Todos' && ALLOWED_CATEGORIES.includes(category)) {
     query = query.eq('category', category);
   }
 
-  if (career) {
-    query = query.eq('author.career', career);
+  if (career && career.trim()) {
+    query = query.eq('author.career', career.trim().slice(0, 80));
   }
 
-  const trimmed = searchQuery.trim();
-  if (trimmed) {
-    query = query.ilike('content', `%${trimmed}%`);
+  const safeSearch = sanitizeSearchTerm(searchQuery);
+  if (safeSearch) {
+    query = query.ilike('content', `%${safeSearch}%`);
   }
 
   const { data, error } = await query;
@@ -84,23 +157,20 @@ export async function getPosts(category, searchQuery = '', page = 0, pageSize = 
   const posts = (data || []).map((post) => enrichPost(post, currentUserId));
   return {
     posts,
-    hasMore: posts.length === pageSize,
+    hasMore: posts.length === safePageSize,
   };
 }
 
 /**
  * Obtener un post por su ID con datos del autor, likes y guardados.
- * @param {string} postId
- * @returns {Promise<object|null>}
  */
 export async function getPostById(postId) {
+  if (!postId) return null;
   const currentUserId = await getCurrentUserId();
 
   const { data, error } = await supabase
     .from('posts')
-    .select(
-      `*, author:profiles!user_id(${PROFILE_FIELDS}), likes(user_id), comments(id), saved_posts(user_id)`
-    )
+    .select(`*, author:profiles!user_id(${PROFILE_FIELDS}), likes(user_id), comments(id), saved_posts(user_id)`)
     .eq('id', postId)
     .single();
 
@@ -110,17 +180,14 @@ export async function getPostById(postId) {
 
 /**
  * Obtener los posts de un usuario específico.
- * @param {string} userId
- * @returns {Promise<Array>}
  */
 export async function getPostsByUser(userId) {
+  if (!userId) return [];
   const currentUserId = await getCurrentUserId();
 
   const { data, error } = await supabase
     .from('posts')
-    .select(
-      `*, author:profiles!user_id(${PROFILE_FIELDS}), likes(user_id), comments(id), saved_posts(user_id)`
-    )
+    .select(`*, author:profiles!user_id(${PROFILE_FIELDS}), likes(user_id), comments(id), saved_posts(user_id)`)
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
 
@@ -129,18 +196,34 @@ export async function getPostsByUser(userId) {
 }
 
 /**
- * Crear una nueva publicación.
- * @param {object} data - { userId, content, category, imageUrl }
- * @returns {Promise<object>} el post creado
+ * Crear una nueva publicación usando siempre el usuario de la sesión activa.
+ * @param {object} data - { content, category, imageUrl }
  */
-export async function createPost({ userId, content, category, imageUrl }) {
+export async function createPost({ content, category, imageUrl }) {
+  const userId = await requireUserId();
+
+  const cleanContent = String(content || '').trim();
+  if (!cleanContent) {
+    throw new Error('El contenido de la publicación no puede estar vacío.');
+  }
+  if (cleanContent.length > MAX_POST_LENGTH) {
+    throw new Error(`La publicación supera el límite de ${MAX_POST_LENGTH} caracteres.`);
+  }
+
+  const cleanCategory = String(category || 'General').trim();
+  if (!ALLOWED_CATEGORIES.includes(cleanCategory)) {
+    throw new Error('La categoría seleccionada no es válida.');
+  }
+
+  const validatedImageUrl = validatePostImageUrl(imageUrl);
+
   const { data, error } = await supabase
     .from('posts')
     .insert({
       user_id: userId,
-      content,
-      category,
-      image_url: imageUrl || null,
+      content: cleanContent,
+      category: cleanCategory,
+      image_url: validatedImageUrl,
     })
     .select(`*, author:profiles!user_id(${PROFILE_FIELDS})`)
     .single();
@@ -160,35 +243,39 @@ export async function createPost({ userId, content, category, imageUrl }) {
 }
 
 /**
- * Eliminar un post y limpiar su archivo adjunto en Storage si existe.
- * @param {string} postId
- * @param {string} [imageUrl] - URL pública del archivo en el bucket 'post-images'
+ * Eliminar un post y limpiar su archivo adjunto en Storage si pertenece a la carpeta del usuario.
  */
 export async function deletePost(postId, imageUrl = null) {
-  const { error } = await supabase.from('posts').delete().eq('id', postId);
+  const userId = await requireUserId();
+  if (!postId) throw new Error('ID de publicación inválido.');
+
+  const { error } = await supabase
+    .from('posts')
+    .delete()
+    .eq('id', postId)
+    .eq('user_id', userId);
+
   if (error) throw error;
 
-  // Limpiar archivo huérfano en Storage si el post tenía imagen o PDF
-  if (imageUrl && imageUrl.includes('/post-images/')) {
+  const filePath = extractPostImagePath(imageUrl);
+  if (filePath && filePath.startsWith(`${userId}/`)) {
     try {
-      const filePath = imageUrl.split('/post-images/')[1]?.split('?')[0];
-      if (filePath) {
-        await supabase.storage.from('post-images').remove([decodeURIComponent(filePath)]);
-      }
+      await supabase.storage.from('post-images').remove([filePath]);
     } catch (storageErr) {
-      console.warn('No se pudo eliminar el archivo de Storage:', storageErr);
+      if (import.meta.env.DEV) {
+        console.warn('No se pudo eliminar el archivo de Storage:', storageErr);
+      }
     }
   }
 }
 
 /**
  * Alternar like en un post y generar notificación si aplica.
- * @param {string} postId
- * @param {string} userId
- * @param {string} [postOwnerId] - ID del dueño del post para notificar
- * @returns {Promise<{ likesCount: number, isLiked: boolean }>}
  */
-export async function toggleLike(postId, userId, postOwnerId) {
+export async function toggleLike(postId, _userId, postOwnerId) {
+  const userId = await requireUserId();
+  if (!postId) throw new Error('ID de publicación inválido.');
+
   const { data: existing, error: findError } = await supabase
     .from('likes')
     .select('id')
@@ -207,14 +294,17 @@ export async function toggleLike(postId, userId, postOwnerId) {
       .insert({ post_id: postId, user_id: userId });
     if (error) throw error;
 
-    // Notificar al dueño del post si no es el mismo usuario
     if (postOwnerId && postOwnerId !== userId) {
-      await createNotification({
-        userId: postOwnerId,
-        actorId: userId,
-        postId,
-        type: 'like',
-      });
+      try {
+        await createNotification({
+          userId: postOwnerId,
+          actorId: userId,
+          postId,
+          type: 'like',
+        });
+      } catch {
+        // No interrumpir el like si falla la notificación
+      }
     }
   }
 
@@ -233,11 +323,11 @@ export async function toggleLike(postId, userId, postOwnerId) {
 
 /**
  * Guardar o quitar un post de los marcadores del usuario.
- * @param {string} postId
- * @param {string} userId
- * @returns {Promise<{ isSaved: boolean }>}
  */
-export async function toggleSavePost(postId, userId) {
+export async function toggleSavePost(postId) {
+  const userId = await requireUserId();
+  if (!postId) throw new Error('ID de publicación inválido.');
+
   const { data: existing, error: findError } = await supabase
     .from('saved_posts')
     .select('id')
@@ -262,10 +352,10 @@ export async function toggleSavePost(postId, userId) {
 
 /**
  * Obtener todas las publicaciones guardadas por un usuario.
- * @param {string} userId
- * @returns {Promise<Array>}
  */
 export async function getSavedPostsByUser(userId) {
+  if (!userId) return [];
+
   const { data, error } = await supabase
     .from('saved_posts')
     .select(
@@ -283,22 +373,34 @@ export async function getSavedPostsByUser(userId) {
 
 /**
  * Reportar una publicación por spam o contenido indebido.
- * @param {object} data - { reporterId, postId, reason }
  */
-export async function reportPost({ reporterId, postId, reason }) {
-  const { error } = await supabase
-    .from('reports')
-    .insert({ reporter_id: reporterId, post_id: postId, reason });
+export async function reportPost({ postId, reason }) {
+  const reporterId = await requireUserId();
+  if (!postId) throw new Error('ID de publicación inválido.');
+
+  const cleanReason = String(reason || '').trim();
+  if (!cleanReason) {
+    throw new Error('Debes indicar el motivo del reporte.');
+  }
+  if (cleanReason.length > MAX_REPORT_REASON_LENGTH) {
+    throw new Error(`El motivo no puede superar los ${MAX_REPORT_REASON_LENGTH} caracteres.`);
+  }
+
+  const { error } = await supabase.from('reports').insert({
+    reporter_id: reporterId,
+    post_id: postId,
+    reason: cleanReason,
+  });
 
   if (error) throw error;
 }
 
 /**
  * Obtener los comentarios de un post con datos del autor.
- * @param {string} postId
- * @returns {Promise<Array>}
  */
 export async function getComments(postId) {
+  if (!postId) return [];
+
   const { data, error } = await supabase
     .from('comments')
     .select(`*, author:profiles!user_id(${PROFILE_FIELDS})`)
@@ -311,45 +413,65 @@ export async function getComments(postId) {
 
 /**
  * Agregar un comentario a un post y generar notificación si aplica.
- * @param {object} data - { postId, userId, content, postOwnerId }
- * @returns {Promise<object>} el comentario creado con datos del autor
  */
-export async function addComment({ postId, userId, content, postOwnerId }) {
+export async function addComment({ postId, content, postOwnerId }) {
+  const userId = await requireUserId();
+  if (!postId) throw new Error('ID de publicación inválido.');
+
+  const cleanContent = String(content || '').trim();
+  if (!cleanContent) {
+    throw new Error('El comentario no puede estar vacío.');
+  }
+  if (cleanContent.length > MAX_COMMENT_LENGTH) {
+    throw new Error(`El comentario supera el límite de ${MAX_COMMENT_LENGTH} caracteres.`);
+  }
+
   const { data, error } = await supabase
     .from('comments')
-    .insert({ post_id: postId, user_id: userId, content })
+    .insert({ post_id: postId, user_id: userId, content: cleanContent })
     .select(`*, author:profiles!user_id(${PROFILE_FIELDS})`)
     .single();
 
   if (error) throw error;
 
   if (postOwnerId && postOwnerId !== userId) {
-    await createNotification({
-      userId: postOwnerId,
-      actorId: userId,
-      postId,
-      type: 'comment',
-    });
+    try {
+      await createNotification({
+        userId: postOwnerId,
+        actorId: userId,
+        postId,
+        type: 'comment',
+      });
+    } catch {
+      // No interrumpir el comentario si falla la notificación
+    }
   }
 
   return data;
 }
 
 /**
- * Eliminar un comentario propio o como administrador.
- * @param {string} commentId
+ * Eliminar un comentario propio.
  */
 export async function deleteComment(commentId) {
-  const { error } = await supabase.from('comments').delete().eq('id', commentId);
+  const userId = await requireUserId();
+  if (!commentId) throw new Error('ID de comentario inválido.');
+
+  const { error } = await supabase
+    .from('comments')
+    .delete()
+    .eq('id', commentId)
+    .eq('user_id', userId);
+
   if (error) throw error;
 }
 
 /**
  * Obtener un comentario por su ID con datos del autor (para Realtime).
- * @param {string} commentId
- * @returns {Promise<object|null>}
  */
 export async function getCommentById(commentId) {
+  if (!commentId) return null;
+
   const { data, error } = await supabase
     .from('comments')
     .select(`*, author:profiles!user_id(${PROFILE_FIELDS})`)
@@ -362,10 +484,10 @@ export async function getCommentById(commentId) {
 
 /**
  * Obtener el conteo actualizado de likes de un post y si el usuario actual dio like.
- * @param {string} postId
- * @returns {Promise<{ likesCount: number, isLiked: boolean }>}
  */
 export async function getPostLikesSummary(postId) {
+  if (!postId) return { likesCount: 0, isLiked: false };
+
   const currentUserId = await getCurrentUserId();
   const { data, error } = await supabase
     .from('likes')

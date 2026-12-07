@@ -51,3 +51,20 @@
 - **No reescribir archivos completos sin necesidad:** Hacer cambios puntuales y conservar las validaciones de seguridad descritas arriba.
 - **Validar siempre entrada de usuario:** Aplicar `.trim()`, normalización de minúsculas en correos/usernames y validación de tipos/rangos antes de llamar a Supabase.
 - **Pendiente de auditar (Ronda 2):** Revisar y endurecer los servicios de `posts`, `comments`, `likes`, `saved_posts`, `notifications`, `reports` y políticas/rutas de Supabase Storage (`avatars`, `post-images`). Si se modifican esos módulos, aplicar el mismo estándar de *allowlists*, columnas explícitas y validación de permisos.
+
+## Auditoría y blindaje — Ronda 2 (Pre-Beta)
+
+### Frontend y servicios
+- **Identidad y sesión:** Las mutaciones en servicios (`postService.js`, `notificationService.js`) exigen sesión activa (`getSession()`) en vez de confiar en IDs pasados por parámetros; `AuthContext.jsx` preserva perfil previo o metadatos mínimos ante fallos transitorios de red/trigger, centraliza la carga en `onAuthStateChange` y protege `id`, `email` e `is_admin` en memoria.
+- **Limpieza de estado en sesión:** `App.jsx` reinicia estados temporales (`showModal`, `newPost`, `category`, `searchInput`) al cerrar sesión y monta `CreatePostModal` solo con usuario autenticado.
+- **Entradas, búsquedas y archivos:** En `postService.js` se sanitiza y acota la búsqueda (`sanitizeSearchTerm`, escapando `%`, `_` y `\`), se valida `.trim()`, longitudes máximas y categorías permitidas, y se restringe `image_url` al bucket oficial `post-images` (borrando en Storage solo rutas bajo `${userId}/`).
+- **Concurrencia y notificaciones:** `PostCard.jsx` usa `useRef` (`likeInFlightRef`, `saveInFlightRef`) para frenar clics rápidos duplicados; `toggleLike` y `toggleSavePost` tratan `23505` de forma idempotente; las notificaciones en `notificationService.js` toman `actor_id` de sesión, filtran por `user_id` autenticado, acotan límites y aíslan fallos en `try/catch` sin romper likes ni comentarios.
+
+### Base de datos y Storage (Supabase)
+- **Integridad:** Restricciones `UNIQUE` en `likes` y `saved_posts` para prevenir duplicados por concurrencia.
+- **Notificaciones (`INSERT`):** Política para `authenticated` exigiendo `auth.uid() = actor_id`, `user_id <> actor_id`, `type IN ('like', 'comment')` y `post_id` perteneciente a `user_id`.
+- **Storage (`avatars` y `post-images`):** Reglas en `storage.objects` restringidas a `authenticated` con aislamiento por carpeta `(storage.foldername(name))[1] = auth.uid()::text` en `INSERT`, `UPDATE` y `DELETE` (además de `auth.uid() = owner` en `UPDATE`/`DELETE`).
+
+### Criterios de trabajo y cierre
+- Aplicar y verificar cambios archivo por archivo y en local (`npm run dev`) antes de hacer `push` a `main` / despliegue en Cloudflare Pages.
+- Mantener la consola limpia en producción (logs de depuración condicionados a `import.meta.env.DEV`) y completar pruebas de flujos clave (posts con imagen/PDF, notificaciones cruzadas, búsquedas/límites, sesión y build) antes de abrir la beta a los 30 compañeros.

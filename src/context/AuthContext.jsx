@@ -4,7 +4,7 @@
  * Mantiene la sesión sincronizada con Supabase Auth y carga
  * los datos del perfil desde la tabla `profiles`.
  */
-import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import supabase from '../lib/supabaseClient';
 import {
   login as loginService,
@@ -25,7 +25,7 @@ export function AuthProvider({ children }) {
    * Carga el perfil del usuario desde la tabla `profiles`
    * y lo fusiona con los datos base de Supabase Auth.
    */
-  async function loadUserProfile(authUser) {
+  const loadUserProfile = useCallback(async (authUser) => {
     if (!authUser) {
       setUser(null);
       return;
@@ -37,19 +37,24 @@ export function AuthProvider({ children }) {
       const profile = await getProfile(authUser.id);
       if (requestId !== activeRequestRef.current) return;
 
-      setUser({
-        ...profile,
+      setUser((prev) => ({
+        ...(profile || {}),
         id: authUser.id,
         email: authUser.email,
-      });
+        // Conserva is_admin previo si el perfil no lo incluye o viene nulo
+        is_admin:
+          typeof profile?.is_admin === 'boolean'
+            ? profile.is_admin
+            : Boolean(prev?.id === authUser.id ? prev.is_admin : false),
+      }));
     } catch {
       if (requestId !== activeRequestRef.current) return;
 
-      // Si falla la consulta a `profiles` (ej. error temporal de red),
-      // conservamos los datos mínimos de Auth para no tumbar la sesión activa.
+      // Si falla la consulta a `profiles` (ej. error temporal de red o latencia del trigger),
+      // conservamos el perfil previo o los datos mínimos de Auth para no sacar al usuario.
       setUser((prev) =>
         prev?.id === authUser.id
-          ? prev
+          ? { ...prev, email: authUser.email ?? prev.email }
           : {
               id: authUser.id,
               email: authUser.email,
@@ -57,12 +62,13 @@ export function AuthProvider({ children }) {
               username: authUser.user_metadata?.username || `user_${authUser.id.slice(0, 6)}`,
               career: authUser.user_metadata?.career || 'Ing. de Sistemas',
               semester: authUser.user_metadata?.semester || 1,
+              bio: '',
               avatar_url: null,
               is_admin: false,
             }
       );
     }
-  }
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -73,8 +79,16 @@ export function AuthProvider({ children }) {
       if (!isMounted) return;
 
       if (session?.user) {
-        // Evitamos recargar el perfil innecesariamente cuando solo se refresca el token
-        if (event === 'TOKEN_REFRESHED') return;
+        // Si solo se refrescó el token, sincronizamos el email si cambió pero no recargamos todo el perfil
+        if (event === 'TOKEN_REFRESHED') {
+          setUser((prev) =>
+            prev?.id === session.user.id
+              ? { ...prev, email: session.user.email ?? prev.email }
+              : prev
+          );
+          if (isMounted) setLoading(false);
+          return;
+        }
 
         try {
           await loadUserProfile(session.user);
@@ -92,12 +106,17 @@ export function AuthProvider({ children }) {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [loadUserProfile]);
 
-  /** Iniciar sesión con correo y contraseña */
+  /** Iniciar sesión con correo y contraseña (onAuthStateChange dispara SIGNED_IN y carga el perfil) */
   const login = async (email, password) => {
-    const data = await loginService(email, password);
-    await loadUserProfile(data.user);
+    setLoading(true);
+    try {
+      await loginService(email, password);
+    } catch (err) {
+      setLoading(false);
+      throw err;
+    }
   };
 
   /** Registrar un nuevo usuario */
@@ -107,9 +126,21 @@ export function AuthProvider({ children }) {
 
   /** Actualizar el perfil del usuario logueado y refrescar el contexto */
   const updateUserProfile = async (updates) => {
-    if (!user) throw new Error('No hay sesión activa');
+    if (!user?.id) throw new Error('No hay sesión activa');
     const updated = await updateProfileService(user.id, updates);
-    setUser((prev) => ({ ...prev, ...updated }));
+
+    setUser((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        ...(updated || {}),
+        // Evitamos que un objeto inesperado pise identidad, correo o rol en memoria
+        id: prev.id,
+        email: prev.email,
+        is_admin: prev.is_admin,
+      };
+    });
+
     return updated;
   };
 
@@ -121,7 +152,9 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUserProfile }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout, updateUserProfile }}
+    >
       {children}
     </AuthContext.Provider>
   );
