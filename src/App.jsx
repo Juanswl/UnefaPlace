@@ -4,8 +4,8 @@
  * Gestiona el layout responsive (Mobile-First en móvil y 3 columnas en escritorio),
  * rutas y estado compartido de filtros/búsqueda/creación.
  */
-import { useState, useRef } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
@@ -38,7 +38,7 @@ function AuthLayout({
       <div className="mx-auto flex min-h-screen max-w-7xl justify-center">
         <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
 
-        <main className="mx-auto w-full max-w-lg px-4 pb-20 pt-18 lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200 lg:bg-slate-50/40 lg:px-6 lg:py-6">
+        <main className="mx-auto w-full max-w-lg px-4 pb-20 pt-[4.5rem] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200 lg:bg-slate-50/40 lg:px-6 lg:py-6">
           {children}
         </main>
 
@@ -86,13 +86,42 @@ function PublicRoute({ children }) {
 }
 
 export default function App() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [showModal, setShowModal] = useState(false);
   const [newPost, setNewPost] = useState(null);
   const [category, setCategory] = useState('Todos');
   const [searchInput, setSearchInput] = useState('');
-  const searchInputRef = useRef(null);
 
-  const openModal = () => setShowModal(true);
+  const searchInputRef = useRef(null);
+  const exploreTimeoutRef = useRef(null);
+
+  // Limpiar estado sensible/temporal al cerrar sesión
+  useEffect(() => {
+    if (!user) {
+      setShowModal(false);
+      setNewPost(null);
+      setCategory('Todos');
+      setSearchInput('');
+    }
+  }, [user]);
+
+  // Limpiar timeout pendiente si el componente se desmonta
+  useEffect(() => {
+    return () => {
+      if (exploreTimeoutRef.current) {
+        clearTimeout(exploreTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const openModal = () => {
+    if (!user) return;
+    setShowModal(true);
+  };
+
   const closeModal = () => setShowModal(false);
 
   /** Callback cuando se crea un nuevo post */
@@ -100,11 +129,20 @@ export default function App() {
     setNewPost(post);
   };
 
-  /** Al pulsar Explorar en el sidebar, enfocamos el buscador o reseteamos el filtro */
+  /** Al pulsar Explorar en el sidebar, vamos al inicio, reseteamos filtro y enfocamos el buscador */
   const handleExplore = () => {
     setCategory('Todos');
+    if (location.pathname !== '/') {
+      navigate('/');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => searchInputRef.current?.focus(), 100);
+
+    if (exploreTimeoutRef.current) {
+      clearTimeout(exploreTimeoutRef.current);
+    }
+    exploreTimeoutRef.current = setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 120);
   };
 
   const layoutProps = {
@@ -144,6 +182,7 @@ export default function App() {
             <ProtectedRoute {...layoutProps}>
               <Home
                 newPost={newPost}
+                onNewPostConsumed={() => setNewPost(null)}
                 category={category}
                 onCategoryChange={setCategory}
                 searchInput={searchInput}
@@ -191,12 +230,14 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* Modal de creación de post (global) */}
-      <CreatePostModal
-        isOpen={showModal}
-        onClose={closeModal}
-        onPostCreated={handlePostCreated}
-      />
+      {/* Modal de creación de post (solo disponible con sesión activa) */}
+      {user && (
+        <CreatePostModal
+          isOpen={showModal}
+          onClose={closeModal}
+          onPostCreated={handlePostCreated}
+        />
+      )}
     </>
   );
 }

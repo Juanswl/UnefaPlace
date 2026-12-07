@@ -5,6 +5,9 @@
  */
 import supabase from '../lib/supabaseClient';
 
+const PUBLIC_PROFILE_FIELDS = 'id, full_name, username, career, semester, avatar_url, bio';
+const ALLOWED_PROFILE_UPDATES = ['full_name', 'career', 'semester', 'bio', 'avatar_url'];
+
 /**
  * Iniciar sesión con correo y contraseña.
  * @param {string} email
@@ -13,7 +16,7 @@ import supabase from '../lib/supabaseClient';
  */
 export async function login(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({
-    email,
+    email: email.trim().toLowerCase(),
     password,
   });
   if (error) throw error;
@@ -28,15 +31,29 @@ export async function login(email, password) {
  * @returns {Promise<object>} datos de la sesión
  */
 export async function register({ nombre, username, correo, password, carrera, semestre }) {
+  const cleanEmail = correo.trim().toLowerCase();
+  const cleanUsername = username.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  const cleanName = nombre.trim();
+  const cleanCareer = carrera.trim();
+
+  if (!cleanUsername || cleanUsername.length < 3) {
+    throw new Error('El nombre de usuario debe tener al menos 3 caracteres válidos (letras, números o _).');
+  }
+
+  const parsedSemester = parseInt(semestre, 10);
+  const validSemester = Number.isInteger(parsedSemester) && parsedSemester >= 1 && parsedSemester <= 10
+    ? parsedSemester
+    : 1;
+
   const { data, error } = await supabase.auth.signUp({
-    email: correo,
+    email: cleanEmail,
     password,
     options: {
       data: {
-        full_name: nombre,
-        username,
-        career: carrera,
-        semester: parseInt(semestre, 10),
+        full_name: cleanName,
+        username: cleanUsername,
+        career: cleanCareer,
+        semester: validSemester,
       },
     },
   });
@@ -73,26 +90,48 @@ export async function getProfile(userId) {
  * @returns {Promise<object|null>}
  */
 export async function getProfileByUsername(username) {
+  const cleanUsername = username.trim().toLowerCase();
+  if (!cleanUsername) return null;
+
   const { data, error } = await supabase
     .from('profiles')
-    .select('*')
-    .eq('username', username)
+    .select(PUBLIC_PROFILE_FIELDS)
+    .eq('username', cleanUsername)
     .maybeSingle();
   if (error) throw error;
   return data;
 }
 
 /**
- * Actualizar el perfil del usuario en `profiles`.
+ * Actualizar el perfil del usuario en `profiles` filtrando solo campos permitidos.
  * @param {string} userId
  * @param {{ full_name?: string, career?: string, semester?: number, bio?: string, avatar_url?: string }} updates
  * @returns {Promise<object>} perfil actualizado
  */
 export async function updateProfile(userId, updates) {
-  const payload = {
-    ...updates,
-    ...(updates.semester !== undefined ? { semester: parseInt(updates.semester, 10) } : {}),
-  };
+  const payload = {};
+
+  for (const key of ALLOWED_PROFILE_UPDATES) {
+    if (updates[key] !== undefined) {
+      payload[key] = updates[key];
+    }
+  }
+
+  if (payload.semester !== undefined) {
+    const parsed = parseInt(payload.semester, 10);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 10) {
+      throw new Error('El semestre debe ser un número entre 1 y 10.');
+    }
+    payload.semester = parsed;
+  }
+
+  if (typeof payload.full_name === 'string') {
+    payload.full_name = payload.full_name.trim();
+  }
+
+  if (typeof payload.bio === 'string') {
+    payload.bio = payload.bio.trim();
+  }
 
   const { data, error } = await supabase
     .from('profiles')
@@ -111,12 +150,17 @@ export async function updateProfile(userId, updates) {
  * @returns {Promise<Array>}
  */
 export async function searchProfiles(query) {
-  const term = query.trim().replace(/^@/, '');
+  // Eliminamos caracteres especiales de PostgREST (, . ( ) % _ \) para evitar ruptura de filtro
+  const term = query
+    .trim()
+    .replace(/^@/, '')
+    .replace(/[,().%\\_]/g, '');
+
   if (!term) return [];
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, username, career, semester, avatar_url, bio')
+    .select(PUBLIC_PROFILE_FIELDS)
     .or(`full_name.ilike.%${term}%,username.ilike.%${term}%,career.ilike.%${term}%`)
     .limit(10);
 

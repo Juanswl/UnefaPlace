@@ -1,22 +1,53 @@
-# Contexto y Reglas de Arquitectura - UnefaPlace
+# GEMINI.md — Contexto y Reglas de Arquitectura de UnefaPlace
 
-## 1. Stack Tecnológico y Estructura
-- **Frontend:** React + Vite + Tailwind CSS (diseño mobile-first PWA).
-- **Backend / BaaS:** Supabase (Auth, PostgreSQL con RLS, Storage).
-- **Hosting y CI/CD:** Netlify conectado a la rama `main` de GitHub (`Juanswl/UnefaPlace`).
+## 1. Descripción del Proyecto
+- **Nombre:** UnefaPlace (`https://unefaplace.pages.dev`)
+- **Propósito:** Red social y marketplace mobile-first (PWA) para estudiantes de la UNEFA (en preparación para beta cerrada de 30 estudiantes).
+- **Stack Tecnológico:**
+  - **Frontend:** React + Vite + Tailwind CSS + React Router DOM + PWA.
+  - **Backend / BaaS:** Supabase (PostgreSQL, Auth, Storage, Row Level Security).
+  - **Despliegue:** Cloudflare Pages (despliegue continuo desde `main`).
 
-## 2. Archivos Críticos Intocables (NO modificar ni eliminar)
-- **`public/_redirects`**: Contiene `/* /index.html 200` para el enrutamiento SPA en Netlify. Prohibido borrarlo.
-- **`index.html`**: Contiene el script de limpieza (`MutationObserver`) que remueve nodos inyectados externos/badges en el `<body>`. No eliminar ni alterar ese `<script>`.
-- **`src/index.css`**: Contiene reglas CSS de respaldo para ocultar elementos de atribución de Netlify. Mantener intactas.
-- **Variables de entorno**: El proyecto depende estrictamente de `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. No renombrar ni hardcodear claves en el código fuente.
+---
 
-## 3. Reglas de Base de Datos (Supabase)
-- **Esquema existente:** Respetar las tablas, relaciones y políticas RLS configuradas (`profiles`, `posts`, `comments`, `likes`, `saved_posts`, `reports`, y el rol `is_admin`).
-- **Prohibido inventar columnas:** Antes de escribir o alterar cualquier consulta en `src/services/`, verificar los nombres exactos de columnas y tablas que ya se usan en el proyecto.
-- **Storage:** Al eliminar una publicación con archivo multimedia adjunto, mantener la limpieza correspondiente en el bucket de Supabase Storage.
+## 2. Reglas Críticas de Seguridad (NO ROMPER)
 
-## 4. Convenciones de Código y Alcance
-- **Ediciones quirúrgicas:** Modificar únicamente los archivos estrictamente necesarios para la tarea solicitada. No refactorizar ni reescribir componentes funcionales existentes si no se pide de forma explícita.
-- **Funcionalidades core protegidas:** Preservar intactos el sistema de paginación del feed, el filtrado por carrera, el guardado de publicaciones, el sistema de reportes/moderación admin y el cooldown anti-spam de 15 segundos al publicar.
-- **Planificación previa:** Antes de aplicar cambios en múltiples archivos, presentar un breve resumen de qué archivos se van a tocar y por qué.
+### Base de Datos y Supabase RLS
+1. **RLS obligatorio:** Todas las tablas (`profiles`, `posts`, `comments`, `likes`, `saved_posts`, `notifications`, `reports`) tienen `ROW LEVEL SECURITY` habilitado. Nunca deshabilitar RLS ni crear políticas duplicadas.
+2. **Sin acceso anónimo de lectura:** Todas las políticas de lectura (`SELECT`) están restringidas a `TO authenticated`. **Prohibido** crear políticas `FOR SELECT TO public` o `TO anon`.
+3. **Protección de `is_admin` (Escalada de privilegios bloqueada):**
+   - El rol `authenticated` y `anon` tienen revocado el permiso `UPDATE (is_admin)` sobre `public.profiles`.
+   - Existe el trigger `trg_prevent_is_admin_escalation` (`public.prevent_is_admin_escalation()`) que bloquea cualquier cambio en `is_admin` cuando `auth.role() IN ('authenticated', 'anon')`.
+   - **Nunca** incluir `is_admin` en payloads de actualización desde el frontend ni modificar dicho trigger para usar `current_user` (dentro de `SECURITY DEFINER`, `current_user` es el owner de la función, no el rol del JWT).
+4. **Trigger de registro (`handle_new_user`):**
+   - Está blindado con `SET search_path = public`, normalización de `username` a minúsculas alfanuméricas/guion bajo, manejo de colisiones (`unique_violation`) y validación de `semester` (`1..10`). No reemplazarlo por inserciones manuales en `profiles` desde el frontend al registrarse.
+
+### Capa de Servicios (`src/services/`)
+1. **Allowlist en actualizaciones (`authService.js`):**
+   - `updateProfile(userId, updates)` filtra estrictamente mediante `ALLOWED_PROFILE_UPDATES = ['full_name', 'career', 'semester', 'bio', 'avatar_url']`. No volver a usar spread abierto `{ ...updates }` directo a Supabase.
+2. **Consultas públicas con columnas explícitas:**
+   - Para perfiles públicos (`getProfileByUsername`, `searchProfiles`, `getRecentProfiles`), usar `PUBLIC_PROFILE_FIELDS` (`id, full_name, username, career, semester, avatar_url, bio`) en lugar de `select('*')`.
+3. **Sanitización en filtros PostgREST:**
+   - En `searchProfiles`, limpiar caracteres especiales de PostgREST (`, ( ) . % \ _`) antes de construir filtros `.or(...)`.
+
+---
+
+## 3. Convenciones de Arquitectura Frontend
+
+### Autenticación (`src/context/AuthContext.jsx`)
+- **Fuente única de sesión:** Usar exclusivamente `supabase.auth.onAuthStateChange` (que en Supabase v2 emite `INITIAL_SESSION` al montar). **No** combinarlo con `supabase.auth.getSession()` para evitar doble carga inicial.
+- **Ignorar refresco silencioso:** Ignorar `event === 'TOKEN_REFRESHED'` para no recargar el perfil innecesariamente.
+- **Resiliencia ante fallos de red:** Si `getProfile` falla temporalmente al cargar la sesión, **no** ejecutar `setUser(null)` (eso expulsa al usuario al `/login`); conservar el estado previo o un objeto mínimo derivado de `authUser` con `is_admin: false`.
+- **Control de concurrencia:** Mantener `activeRequestRef` e `isMounted` para evitar *race conditions* al iniciar/cerrar sesión.
+
+### Enrutamiento y Layout (`src/App.jsx`)
+- **Limpieza al cerrar sesión:** Cuando `user` pasa a `null`, cerrar `CreatePostModal`, limpiar `newPost`, resetear `category` a `'Todos'` y limpiar `searchInput`.
+- **Modal protegido:** Renderizar `<CreatePostModal />` únicamente cuando `user` exista (`{user && <CreatePostModal ... />}`).
+- **Espaciado superior:** Mantener `pt-[4.5rem]` en `<main>` dentro de `AuthLayout` para compatibilidad consistente entre versiones de Tailwind con el `Navbar` móvil fijo.
+
+---
+
+## 4. Instrucciones para el Asistente / Agente (Antigravity)
+- **No reescribir archivos completos sin necesidad:** Hacer cambios puntuales y conservar las validaciones de seguridad descritas arriba.
+- **Validar siempre entrada de usuario:** Aplicar `.trim()`, normalización de minúsculas en correos/usernames y validación de tipos/rangos antes de llamar a Supabase.
+- **Pendiente de auditar (Ronda 2):** Revisar y endurecer los servicios de `posts`, `comments`, `likes`, `saved_posts`, `notifications`, `reports` y políticas/rutas de Supabase Storage (`avatars`, `post-images`). Si se modifican esos módulos, aplicar el mismo estándar de *allowlists*, columnas explícitas y validación de permisos.
