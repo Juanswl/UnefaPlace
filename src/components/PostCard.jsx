@@ -218,22 +218,22 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                  className="rounded-full p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                   aria-label="Eliminar publicación"
                   title={isOwner ? 'Eliminar publicación' : 'Eliminar (Moderador)'}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={16} />
                 </button>
               )}
               {user && !isOwner && (
                 <button
                   type="button"
                   onClick={() => setShowReportBox((prev) => !prev)}
-                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:text-zinc-500 dark:hover:bg-amber-950/50 dark:hover:text-amber-400"
+                  className="rounded-full p-2 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:text-zinc-500 dark:hover:bg-amber-950/50 dark:hover:text-amber-400"
                   aria-label="Reportar publicación"
                   title="Reportar publicación"
                 >
-                  <Flag size={14} />
+                  <Flag size={16} />
                 </button>
               )}
             </div>
@@ -324,7 +324,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
-                      <FileText size={20} />
+                      <FileText size={21} />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">
@@ -342,7 +342,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                     className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
                   >
                     <span>Ver PDF</span>
-                    <ExternalLink size={13} />
+                    <ExternalLink size={14} />
                   </a>
                 </div>
               ) : (
@@ -368,7 +368,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
               }`}
               aria-label={isLiked ? 'Quitar like' : 'Dar like'}
             >
-              <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
+              <Heart size={19} fill={isLiked ? 'currentColor' : 'none'} />
               <span>{likesCount}</span>
             </button>
 
@@ -378,7 +378,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
               className="inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label="Ver comentarios"
             >
-              <MessageCircle size={18} />
+              <MessageCircle size={19} />
               <span>{post.commentsCount > 0 ? post.commentsCount : 'Comentar'}</span>
             </button>
 
@@ -394,7 +394,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 aria-label={isSaved ? 'Quitar de guardados' : 'Guardar publicación'}
                 title={isSaved ? 'Guardado' : 'Guardar apunte o publicación'}
               >
-                <Bookmark size={17} fill={isSaved ? 'currentColor' : 'none'} />
+                <Bookmark size={18} fill={isSaved ? 'currentColor' : 'none'} />
               </button>
             )}
 
@@ -405,7 +405,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 rel="noopener noreferrer"
                 className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
               >
-                <MessageSquare size={14} />
+                <MessageSquare size={15} />
                 <span>WhatsApp</span>
               </a>
             )}

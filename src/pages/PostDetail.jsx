@@ -2,7 +2,7 @@
  * PostDetail.jsx
  * Vista de detalle de una publicación.
  * Muestra el post completo, Optimistic UI en likes y comentarios,
- * respuestas en hilo de 1 nivel, enlaces a perfiles y eliminación propia o de admin.
+ * comentarios planos tipo hilo de 1 nivel, enlaces a perfiles y eliminación propia o de admin.
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -307,7 +307,7 @@ export default function PostDetail() {
     }
   };
 
-  /** Renderizar burbuja individual de comentario o respuesta */
+  /** Renderizar comentario individual o respuesta en estilo plano tipo Threads/X */
   const renderCommentItem = (comment, { isReply = false, rootId = null } = {}) => {
     const isCommentOwner = user && user.id === comment.user_id;
     const canDeleteComment = Boolean(isCommentOwner || user?.is_admin);
@@ -328,59 +328,57 @@ export default function PostDetail() {
         </Link>
 
         <div className="min-w-0 flex-1">
-          <div className="inline-block max-w-full rounded-2xl bg-slate-100/90 px-3.5 py-2 dark:bg-zinc-900">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <Link
-                to={commentAuthorUrl}
-                className="truncate text-[13px] font-semibold text-slate-900 hover:underline dark:text-zinc-100"
-              >
-                {comment.author?.full_name || 'Usuario UNEFA'}
-              </Link>
-              <span className="text-[11px] text-slate-400 dark:text-zinc-500">
-                {formatRelativeTime(comment.created_at)}
-              </span>
-            </div>
-
-            {canDeleteComment && confirmDeleteCommentId === comment.id ? (
-              <div className="mt-1.5 flex items-center gap-2 text-xs">
-                <span className="text-red-600 dark:text-red-400">
-                  {isCommentOwner ? '¿Borrar comentario?' : '¿Borrar como admin?'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteComment(comment.id)}
-                  className="rounded-lg bg-red-600 px-2 py-0.5 font-semibold text-white hover:bg-red-700"
-                >
-                  Sí
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteCommentId(null)}
-                  className="rounded-lg bg-white px-2 py-0.5 font-medium text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-                >
-                  No
-                </button>
-              </div>
-            ) : (
-              <p className="mt-1 whitespace-pre-line wrap-break-word text-sm leading-snug text-slate-800 dark:text-zinc-200">
-                {comment.content}
-              </p>
-            )}
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <Link
+              to={commentAuthorUrl}
+              className="truncate text-[13px] font-semibold text-slate-900 hover:underline dark:text-zinc-100"
+            >
+              {comment.author?.full_name || 'Usuario UNEFA'}
+            </Link>
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+              {formatRelativeTime(comment.created_at)}
+            </span>
           </div>
 
-          {/* Barra de acciones debajo de la burbuja: Me gusta · Responder · Eliminar */}
+          {canDeleteComment && confirmDeleteCommentId === comment.id ? (
+            <div className="mt-1.5 inline-flex items-center gap-2 rounded-xl bg-red-50 px-2.5 py-1 text-xs dark:bg-red-950/50">
+              <span className="font-medium text-red-600 dark:text-red-400">
+                {isCommentOwner ? '¿Borrar comentario?' : '¿Borrar como admin?'}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleDeleteComment(comment.id)}
+                className="rounded-lg bg-red-600 px-2 py-0.5 font-semibold text-white hover:bg-red-700"
+              >
+                Sí
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteCommentId(null)}
+                className="rounded-lg bg-white px-2 py-0.5 font-medium text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                No
+              </button>
+            </div>
+          ) : (
+            <p className="mt-0.5 whitespace-pre-line wrap-break-word text-sm leading-relaxed text-slate-800 dark:text-zinc-200">
+              {comment.content}
+            </p>
+          )}
+
+          {/* Barra de acciones alineada al ras: Me gusta · Responder · Eliminar */}
           {confirmDeleteCommentId !== comment.id && (
-            <div className="mt-1 flex flex-wrap items-center gap-3.5 pl-2">
+            <div className="mt-1 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => handleCommentLike(comment)}
-                className={`inline-flex touch-manipulation select-none items-center gap-1 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex min-h-7 touch-manipulation select-none items-center gap-1.5 rounded-full py-0.5 pr-1.5 text-xs font-medium transition-colors ${
                   comment.isLiked
                     ? 'text-red-500 dark:text-red-400'
                     : 'text-slate-500 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400'
                 }`}
               >
-                <Heart size={12} fill={comment.isLiked ? 'currentColor' : 'none'} />
+                <Heart size={15} fill={comment.isLiked ? 'currentColor' : 'none'} />
                 <span>{commentLikesCount > 0 ? commentLikesCount : 'Me gusta'}</span>
               </button>
 
@@ -388,7 +386,7 @@ export default function PostDetail() {
                 <button
                   type="button"
                   onClick={() => handleStartReply(comment, rootId || comment.id)}
-                  className="touch-manipulation select-none text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  className="inline-flex min-h-7 touch-manipulation select-none items-center rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                 >
                   Responder
                 </button>
@@ -398,9 +396,9 @@ export default function PostDetail() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteCommentId(comment.id)}
-                  className="inline-flex touch-manipulation select-none items-center gap-1 text-[11px] font-medium text-slate-400 transition-colors hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400"
+                  className="inline-flex min-h-7 touch-manipulation select-none items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-400 transition-colors hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400"
                 >
-                  <Trash2 size={11} />
+                  <Trash2 size={14} />
                   Eliminar
                 </button>
               )}
@@ -444,7 +442,7 @@ export default function PostDetail() {
           onClick={() => navigate(-1)}
           className="flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={17} />
           Volver
         </button>
       </div>
@@ -492,10 +490,10 @@ export default function PostDetail() {
               <button
                 type="button"
                 onClick={() => setConfirmDeletePost(true)}
-                className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                className="rounded-full p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                 aria-label="Eliminar publicación"
               >
-                <Trash2 size={15} />
+                <Trash2 size={16} />
               </button>
             )}
           </div>
@@ -540,7 +538,7 @@ export default function PostDetail() {
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
-                    <FileText size={20} />
+                    <FileText size={21} />
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">
@@ -558,7 +556,7 @@ export default function PostDetail() {
                   className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
                 >
                   <span>Ver PDF</span>
-                  <ExternalLink size={13} />
+                  <ExternalLink size={14} />
                 </a>
               </div>
             ) : (
@@ -583,7 +581,7 @@ export default function PostDetail() {
                 : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
             }`}
           >
-            <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
+            <Heart size={19} fill={isLiked ? 'currentColor' : 'none'} />
             <span>
               {likesCount} {likesCount === 1 ? 'like' : 'likes'}
             </span>
@@ -591,7 +589,7 @@ export default function PostDetail() {
         </div>
       </article>
 
-      {/* Sección de comentarios estilo burbuja con hilos */}
+      {/* Sección de comentarios planos con hilos de 1 nivel */}
       <div className="bg-white px-4 py-4 dark:bg-[#101010] sm:px-5">
         <div className="mb-3.5 flex items-center justify-between">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
@@ -607,13 +605,13 @@ export default function PostDetail() {
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="divide-y divide-slate-100 dark:divide-zinc-800/70">
             {threadedComments.map((rootComment) => (
-              <div key={rootComment.id} className="space-y-2.5">
+              <div key={rootComment.id} className="py-3.5 first:pt-0 last:pb-0">
                 {renderCommentItem(rootComment, { isReply: false, rootId: rootComment.id })}
 
                 {rootComment.replies.length > 0 && (
-                  <div className="ml-8 space-y-2.5 border-l-2 border-slate-200/80 pl-3 dark:border-zinc-800 sm:ml-10">
+                  <div className="ml-8 mt-3 space-y-3 border-l-2 border-slate-200/80 pl-3.5 dark:border-zinc-800 sm:ml-10">
                     {rootComment.replies.map((reply) =>
                       renderCommentItem(reply, { isReply: true, rootId: rootComment.id })
                     )}
@@ -630,7 +628,7 @@ export default function PostDetail() {
         {replyingTo && (
           <div className="mx-auto mb-2 flex max-w-lg items-center justify-between rounded-xl bg-slate-100 px-3 py-1.5 text-xs text-slate-600 dark:bg-zinc-900 dark:text-zinc-300 lg:max-w-none">
             <span className="flex min-w-0 items-center gap-1.5 truncate">
-              <CornerDownRight size={13} className="shrink-0 text-blue-600 dark:text-blue-400" />
+              <CornerDownRight size={15} className="shrink-0 text-blue-600 dark:text-blue-400" />
               <span className="truncate">
                 Respondiendo a <strong className="font-semibold">{replyingTo.authorName}</strong>
               </span>
@@ -638,10 +636,10 @@ export default function PostDetail() {
             <button
               type="button"
               onClick={() => setReplyingTo(null)}
-              className="ml-2 rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="ml-2 rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               aria-label="Cancelar respuesta"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </div>
         )}
@@ -674,10 +672,10 @@ export default function PostDetail() {
             type="button"
             onClick={handleSendComment}
             disabled={!newComment.trim() || sending}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-white transition-colors hover:bg-blue-900 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-white transition-colors hover:bg-blue-900 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
             aria-label="Enviar comentario"
           >
-            <Send size={16} />
+            <Send size={18} />
           </button>
         </div>
       </div>
