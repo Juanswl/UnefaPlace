@@ -8,10 +8,10 @@ export const categorias = ['Todos', 'Apuntes', 'Avisos', 'Mercado', 'Dudas'];
 
 // ─── Clases Tailwind por categoría ─────────────────────────────
 export const categoriaBadge = {
-  Apuntes: 'bg-blue-100 text-blue-800',
-  Avisos: 'bg-red-100 text-red-700',
-  Mercado: 'bg-emerald-100 text-emerald-700',
-  Dudas: 'bg-purple-100 text-purple-700',
+  Apuntes: 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300',
+  Avisos: 'bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300',
+  Mercado: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
+  Dudas: 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300',
 };
 
 // ─── Opciones de carrera para formularios ──────────────────────

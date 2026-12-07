@@ -120,18 +120,18 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
     <div className="fixed inset-0 z-60 flex items-end justify-center sm:items-center sm:p-4">
       {/* Overlay oscuro */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Panel del modal */}
-      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:max-w-lg sm:rounded-2xl">
+      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl dark:border dark:border-zinc-800 dark:bg-zinc-900 sm:max-w-lg sm:rounded-2xl">
         {/* Cabecera */}
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Nueva publicación</h2>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-100">Nueva publicación</h2>
           <button
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             aria-label="Cerrar"
           >
             <X size={20} />
@@ -145,12 +145,12 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
             onChange={(e) => setContent(e.target.value)}
             placeholder="¿Qué quieres compartir con la comunidad?"
             rows={4}
-            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-blue-500 dark:focus:ring-blue-950"
           />
 
           {/* Selector de categoría */}
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               Categoría
             </label>
             <div className="flex flex-wrap gap-2">
@@ -161,8 +161,8 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
                   onClick={() => setCategory(cat)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     category === cat
-                      ? 'bg-blue-900 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#0B2545] text-white dark:bg-zinc-100 dark:text-zinc-900'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                   }`}
                 >
                   {cat}
@@ -173,21 +173,21 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
 
           {/* Selector de imagen o PDF con vista previa */}
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               Adjuntar imagen o PDF (PDF máx. 5 MB)
             </label>
 
             {attachmentFile && isPdf ? (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
                     <FileText size={20} />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800">
+                    <p className="truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">
                       {attachmentFile.name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400">
                       {formatFileSize(attachmentFile.size)}
                     </p>
                   </div>
@@ -195,14 +195,14 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
                 <button
                   type="button"
                   onClick={handleRemoveAttachment}
-                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
+                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
                   aria-label="Quitar archivo"
                 >
                   <X size={16} />
                 </button>
               </div>
             ) : imagePreview ? (
-              <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800">
                 <img
                   src={imagePreview}
                   alt="Vista previa"
@@ -219,7 +219,7 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
                 </button>
               </div>
             ) : (
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm font-medium text-slate-500 transition-colors hover:border-blue-400 hover:bg-blue-50/40 hover:text-blue-700">
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm font-medium text-slate-500 transition-colors hover:border-blue-400 hover:bg-blue-50/40 hover:text-blue-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-blue-500 dark:hover:bg-zinc-800 dark:hover:text-blue-400">
                 <ImagePlus size={18} />
                 <FileText size={16} />
                 <span>Foto / PDF</span>
@@ -235,13 +235,13 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
           </div>
 
           {/* Error */}
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && <p className="text-sm text-red-500 dark:text-red-400">{error}</p>}
 
           {/* Botón de publicar */}
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0B2545] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
           >
             <Send size={16} />
             {loading ? statusText || 'Publicando...' : 'Publicar'}

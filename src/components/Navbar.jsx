@@ -5,14 +5,16 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, LogOut } from 'lucide-react';
+import { Bell, LogOut, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import supabase from '../lib/supabaseClient';
 import { getUnreadNotificationsCount } from '../services/notificationService';
 import AppLogo from './AppLogo';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -70,24 +72,34 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-blue-900 text-white shadow-md lg:hidden">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/85 text-slate-900 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/85 dark:text-zinc-100 lg:hidden">
       <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
         {/* Logo oficial + nombre */}
         <Link to="/" className="flex items-center">
-          <AppLogo variant="full" theme="dark" size={30} />
+          <AppLogo variant="full" theme={isDark ? 'dark' : 'light'} size={28} />
         </Link>
 
-        {/* Acciones: Notificaciones + Cerrar sesión */}
+        {/* Acciones: Tema + Notificaciones + Cerrar sesión */}
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            title={isDark ? 'Modo claro' : 'Modo oscuro'}
+          >
+            {isDark ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+
           <Link
             to="/notifications"
-            className="relative rounded-lg p-2 text-blue-200 transition-colors hover:bg-blue-800 hover:text-white"
+            className="relative rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label="Notificaciones"
           >
             <Bell size={20} />
             {unreadCount > 0 && (
               <span
-                className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-blue-900"
+                className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]"
                 title={`${unreadCount} sin leer`}
               />
             )}
@@ -95,7 +107,7 @@ export default function Navbar() {
 
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-blue-200 transition-colors hover:bg-blue-800 hover:text-white"
+            className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label="Cerrar sesión"
           >
             <LogOut size={18} />

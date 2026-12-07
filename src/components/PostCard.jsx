@@ -139,235 +139,240 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   };
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white shadow-sm transition-colors hover:border-slate-300">
-      {/* Cabecera: Avatar + Info del autor */}
-      <div className="flex items-start gap-3 px-4 pt-4">
-        <Link to={profileUrl} className="relative shrink-0">
+    <article className="bg-white px-4 py-4 transition-colors hover:bg-slate-50/40 dark:bg-[#101010] dark:hover:bg-zinc-900/40 sm:px-5">
+      <div className="flex items-start gap-3">
+        {/* Avatar */}
+        <Link to={profileUrl} className="relative shrink-0 pt-0.5">
           <img
             src={author?.avatar_url}
             alt={author?.full_name}
-            className="h-10 w-10 rounded-full bg-slate-200 object-cover"
+            className="h-10 w-10 rounded-full bg-slate-200 object-cover dark:bg-zinc-800"
           />
           {isUserOnline(post.user_id) && (
             <span
-              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#101010]"
               title="En línea"
             />
           )}
         </Link>
+
+        {/* Columna de contenido tipo hilo */}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <Link
-              to={profileUrl}
-              className="truncate text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline"
-            >
-              {author?.full_name}
-            </Link>
-            <span className="shrink-0 text-xs text-slate-400">
-              · {formatRelativeTime(post.created_at)}
-            </span>
-          </div>
-          <p className="truncate text-xs text-slate-500">
-            <Link to={profileUrl} className="hover:underline">
-              @{author?.username}
-            </Link>{' '}
-            · {author?.career} • {formatSemester(author?.semester)}
-          </p>
-        </div>
-
-        {/* Badge de categoría y botones de moderación (Eliminar / Reportar) */}
-        <div className="flex shrink-0 items-center gap-1.5">
-          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
-            {post.category}
-          </span>
-          {canDelete && !confirmDelete && (
-            <button
-              onClick={() => setConfirmDelete(true)}
-              className="rounded-full p-1 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500"
-              aria-label="Eliminar publicación"
-              title={isOwner ? 'Eliminar publicación' : 'Eliminar (Moderador)'}
-            >
-              <Trash2 size={15} />
-            </button>
-          )}
-          {user && !isOwner && (
-            <button
-              onClick={() => setShowReportBox((prev) => !prev)}
-              className="rounded-full p-1 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600"
-              aria-label="Reportar publicación"
-              title="Reportar publicación"
-            >
-              <Flag size={14} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Confirmación rápida de borrado */}
-      {canDelete && confirmDelete && (
-        <div className="mx-4 mt-2 flex items-center justify-between rounded-lg bg-red-50 px-3 py-2 text-xs">
-          <span className="font-medium text-red-700">
-            {isOwner ? '¿Eliminar esta publicación?' : '¿Eliminar esta publicación como admin?'}
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setConfirmDelete(false)}
-              disabled={deleting}
-              className="rounded px-2 py-1 font-medium text-slate-600 hover:bg-white"
-            >
-              Cancelar
-            </button>
-            <button
-              onClick={handleConfirmDelete}
-              disabled={deleting}
-              className="rounded bg-red-600 px-2.5 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-            >
-              {deleting ? 'Borrando...' : 'Eliminar'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Caja rápida de reporte */}
-      {showReportBox && (
-        <div className="mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs">
-          {reportDone ? (
-            <span className="font-semibold text-emerald-700">
-              ¡Reporte enviado! Gracias por ayudar a mantener limpia la comunidad.
-            </span>
-          ) : (
-            <>
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-amber-800">Motivo:</span>
-                <select
-                  value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  className="rounded border border-amber-200 bg-white px-2 py-1 text-xs text-slate-700 outline-none"
-                >
-                  {REPORT_REASONS.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          {/* Cabecera: Autor + Metadata + Categoría + Moderación */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
+                <Link
+                  to={profileUrl}
+                  className="truncate text-sm font-semibold text-slate-900 hover:underline dark:text-zinc-100"
+                >
+                  {author?.full_name}
+                </Link>
+                <span className="shrink-0 text-xs text-slate-400 dark:text-zinc-500">
+                  · {formatRelativeTime(post.created_at)}
+                </span>
+              </div>
+              <p className="truncate text-xs text-slate-500 dark:text-zinc-400">
+                <Link to={profileUrl} className="hover:underline">
+                  @{author?.username}
+                </Link>{' '}
+                · {author?.career} · {formatSemester(author?.semester)}
+              </p>
+            </div>
+
+            {/* Badge de categoría y botones de moderación (Eliminar / Reportar) */}
+            <div className="flex shrink-0 items-center gap-1">
+              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+                {post.category}
+              </span>
+              {canDelete && !confirmDelete && (
                 <button
-                  onClick={() => setShowReportBox(false)}
-                  disabled={reporting}
-                  className="rounded px-2 py-1 font-medium text-slate-600 hover:bg-white"
+                  onClick={() => setConfirmDelete(true)}
+                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                  aria-label="Eliminar publicación"
+                  title={isOwner ? 'Eliminar publicación' : 'Eliminar (Moderador)'}
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+              {user && !isOwner && (
+                <button
+                  onClick={() => setShowReportBox((prev) => !prev)}
+                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:text-zinc-500 dark:hover:bg-amber-950/50 dark:hover:text-amber-400"
+                  aria-label="Reportar publicación"
+                  title="Reportar publicación"
+                >
+                  <Flag size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Confirmación rápida de borrado */}
+          {canDelete && confirmDelete && (
+            <div className="mt-2.5 flex items-center justify-between rounded-xl bg-red-50 px-3 py-2 text-xs dark:bg-red-950/50">
+              <span className="font-medium text-red-700 dark:text-red-300">
+                {isOwner ? '¿Eliminar esta publicación?' : '¿Eliminar esta publicación como admin?'}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={deleting}
+                  className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   Cancelar
                 </button>
                 <button
-                  onClick={handleSendReport}
-                  disabled={reporting}
-                  className="rounded bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+                  onClick={handleConfirmDelete}
+                  disabled={deleting}
+                  className="rounded-lg bg-red-600 px-2.5 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                 >
-                  {reporting ? 'Enviando...' : 'Reportar'}
+                  {deleting ? 'Borrando...' : 'Eliminar'}
                 </button>
               </div>
-            </>
+            </div>
           )}
-        </div>
-      )}
 
-      {/* Contenido de texto */}
-      <p className="whitespace-pre-line px-4 pt-3 text-sm leading-relaxed text-slate-700">
-        {post.content}
-      </p>
+          {/* Caja rápida de reporte */}
+          {showReportBox && (
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs dark:bg-amber-950/40">
+              {reportDone ? (
+                <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                  ¡Reporte enviado! Gracias por ayudar a mantener limpia la comunidad.
+                </span>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-amber-800 dark:text-amber-300">Motivo:</span>
+                    <select
+                      value={reportReason}
+                      onChange={(e) => setReportReason(e.target.value)}
+                      className="rounded-lg border border-amber-200 bg-white px-2 py-1 text-xs text-slate-700 outline-none dark:border-amber-800/60 dark:bg-zinc-900 dark:text-zinc-200"
+                    >
+                      {REPORT_REASONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => setShowReportBox(false)}
+                      disabled={reporting}
+                      className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      onClick={handleSendReport}
+                      disabled={reporting}
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+                    >
+                      {reporting ? 'Enviando...' : 'Reportar'}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
-      {/* Imagen o PDF adjunto opcional */}
-      {post.image_url && (
-        <div className="mt-3 px-4">
-          {isPdfUrl(post.image_url) ? (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
-                  <FileText size={20} />
+          {/* Contenido de texto */}
+          <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-slate-800 dark:text-zinc-100">
+            {post.content}
+          </p>
+
+          {/* Imagen o PDF adjunto opcional */}
+          {post.image_url && (
+            <div className="mt-2.5">
+              {isPdfUrl(post.image_url) ? (
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
+                      <FileText size={20} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                        {extractPdfName(post.image_url)}
+                      </p>
+                      <p className="text-[11px] font-medium uppercase text-slate-400 dark:text-zinc-500">
+                        Documento PDF
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={post.image_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  >
+                    <span>Ver PDF</span>
+                    <ExternalLink size={13} />
+                  </a>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-800">
-                    {extractPdfName(post.image_url)}
-                  </p>
-                  <p className="text-[11px] font-medium uppercase text-slate-400">
-                    Documento PDF
-                  </p>
-                </div>
-              </div>
+              ) : (
+                <img
+                  src={post.image_url}
+                  alt="Imagen del post"
+                  className="max-h-[440px] w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
+                  loading="lazy"
+                />
+              )}
+            </div>
+          )}
+
+          {/* Barra de acciones equilibrada en una sola línea */}
+          <div className="mt-2.5 flex items-center gap-1.5">
+            <button
+              onClick={handleLike}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                isLiked
+                  ? 'text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
+              }`}
+              aria-label={isLiked ? 'Quitar like' : 'Dar like'}
+            >
+              <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
+              <span>{likesCount}</span>
+            </button>
+
+            <button
+              onClick={() => navigate(`/post/${post.id}`)}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              aria-label="Ver comentarios"
+            >
+              <MessageCircle size={18} />
+              <span>{post.commentsCount > 0 ? post.commentsCount : 'Comentar'}</span>
+            </button>
+
+            {user && (
+              <button
+                onClick={handleToggleSave}
+                className={`inline-flex min-h-[36px] items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-colors ${
+                  isSaved
+                    ? 'text-[#0B2545] hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-zinc-800'
+                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+                }`}
+                aria-label={isSaved ? 'Quitar de guardados' : 'Guardar publicación'}
+                title={isSaved ? 'Guardado' : 'Guardar apunte o publicación'}
+              >
+                <Bookmark size={17} fill={isSaved ? 'currentColor' : 'none'} />
+              </button>
+            )}
+
+            {whatsappUrl && (
               <a
-                href={post.image_url}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
+                className="ml-auto inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
               >
-                <span>Ver / Descargar PDF</span>
-                <ExternalLink size={13} />
+                <MessageSquare size={14} />
+                <span>WhatsApp</span>
               </a>
-            </div>
-          ) : (
-            <img
-              src={post.image_url}
-              alt="Imagen del post"
-              className="max-h-112.5 w-full rounded-lg object-cover"
-              loading="lazy"
-            />
-          )}
+            )}
+          </div>
         </div>
-      )}
-
-      {/* Acciones: Like, Comentarios, Guardar y WhatsApp */}
-      <div className="flex items-center gap-3 px-4 py-2.5">
-        <button
-          onClick={handleLike}
-          className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm transition-colors ${
-            isLiked
-              ? 'font-semibold text-red-500 hover:bg-red-50'
-              : 'text-slate-400 hover:bg-red-50 hover:text-red-500'
-          }`}
-          aria-label={isLiked ? 'Quitar like' : 'Dar like'}
-        >
-          <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
-          <span>{likesCount}</span>
-        </button>
-
-        <button
-          onClick={() => navigate(`/post/${post.id}`)}
-          className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
-          aria-label="Ver comentarios"
-        >
-          <MessageCircle size={18} />
-          <span>
-            {post.commentsCount > 0 ? `${post.commentsCount} ` : ''}Comentar
-          </span>
-        </button>
-
-        {user && (
-          <button
-            onClick={handleToggleSave}
-            className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm transition-colors ${
-              isSaved
-                ? 'font-semibold text-blue-800 hover:bg-blue-50'
-                : 'text-slate-400 hover:bg-blue-50 hover:text-blue-700'
-            }`}
-            aria-label={isSaved ? 'Quitar de guardados' : 'Guardar publicación'}
-            title={isSaved ? 'Guardado' : 'Guardar apunte o publicación'}
-          >
-            <Bookmark size={17} fill={isSaved ? 'currentColor' : 'none'} />
-          </button>
-        )}
-
-        {whatsappUrl && (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
-          >
-            <MessageSquare size={14} />
-            <span>Escribir al WhatsApp</span>
-          </a>
-        )}
       </div>
     </article>
   );

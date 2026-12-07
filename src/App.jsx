@@ -30,7 +30,7 @@ function AuthLayout({
   onCategoryChange,
 }) {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-white text-slate-900 dark:bg-[#0A0A0A] dark:text-zinc-100 lg:bg-slate-50/50 dark:lg:bg-[#0A0A0A]">
       {/* Encabezado móvil */}
       <Navbar />
 
@@ -38,7 +38,7 @@ function AuthLayout({
       <div className="mx-auto flex min-h-screen max-w-7xl justify-center">
         <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
 
-        <main className="mx-auto w-full max-w-lg px-4 pb-20 pt-[4.5rem] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200 lg:bg-slate-50/40 lg:px-6 lg:py-6">
+        <main className="mx-auto w-full max-w-lg bg-white pb-20 pt-[4.5rem] dark:bg-[#101010] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200/80 lg:py-0 dark:lg:border-zinc-800/80">
           {children}
         </main>
 
@@ -62,8 +62,8 @@ function ProtectedRoute({ children, ...layoutProps }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-900 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-white dark:bg-[#0A0A0A]">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-900 border-t-transparent dark:border-blue-500 dark:border-t-transparent" />
       </div>
     );
   }

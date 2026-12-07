@@ -16,6 +16,7 @@ import {
   Trash2,
   GraduationCap,
   ChevronDown,
+  SearchX,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePresence } from '../context/PresenceContext';
@@ -311,44 +312,44 @@ export default function Home({
   const hasSearch = debouncedQuery.trim().length > 0;
 
   return (
-    <div className="space-y-4">
+    <div>
       {/* Título de sección en escritorio */}
-      <div className="hidden lg:flex items-center justify-between">
-        <h2 className="text-xl font-extrabold tracking-tight text-slate-900">Inicio</h2>
+      <div className="hidden lg:flex items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-zinc-800/80">
+        <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100">Inicio</h2>
       </div>
 
       {/* Caja rápida de publicación en escritorio */}
       {user && (
         <form
           onSubmit={handleQuickSubmit}
-          className="hidden lg:block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+          className="hidden lg:block border-b border-slate-200/80 bg-white px-5 py-4 dark:border-zinc-800/80 dark:bg-[#101010]"
         >
           <div className="flex gap-3">
             <img
               src={user.avatar_url}
               alt={user.full_name}
-              className="h-10 w-10 shrink-0 rounded-full bg-slate-200 object-cover"
+              className="h-10 w-10 shrink-0 rounded-full bg-slate-200 object-cover dark:bg-zinc-800"
             />
-            <div className="min-w-0 flex-1 space-y-3">
+            <div className="min-w-0 flex-1 space-y-2.5">
               <textarea
                 value={quickContent}
                 onChange={(e) => setQuickContent(e.target.value)}
                 placeholder="¿Qué quieres compartir hoy con la UNEFA?"
                 rows={2}
-                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition-colors focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                className="w-full resize-none rounded-xl border border-transparent bg-slate-50/70 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 outline-none transition-colors focus:border-slate-200 focus:bg-white dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-700 dark:focus:bg-zinc-800/80"
               />
 
               {quickImageFile && quickIsPdf ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
                       <FileText size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-slate-800">
+                      <p className="truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
                         {quickImageFile.name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                         {formatFileSize(quickImageFile.size)}
                       </p>
                     </div>
@@ -356,7 +357,7 @@ export default function Home({
                   <button
                     type="button"
                     onClick={handleRemoveQuickImage}
-                    className="rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                    className="rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                     aria-label="Quitar PDF"
                   >
                     <X size={15} />
@@ -364,7 +365,7 @@ export default function Home({
                 </div>
               ) : (
                 quickImagePreview && (
-                  <div className="relative overflow-hidden rounded-xl border border-slate-200">
+                  <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 dark:border-zinc-800">
                     <img
                       src={quickImagePreview}
                       alt="Vista previa"
@@ -382,7 +383,7 @@ export default function Home({
                 )
               )}
 
-              {quickError && <p className="text-xs text-red-500">{quickError}</p>}
+              {quickError && <p className="text-xs text-red-500 dark:text-red-400">{quickError}</p>}
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -393,8 +394,8 @@ export default function Home({
                       onClick={() => setQuickCategory(cat)}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                         quickCategory === cat
-                          ? 'bg-blue-900 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          ? 'bg-[#0B2545] text-white dark:bg-zinc-100 dark:text-zinc-900'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                       }`}
                     >
                       {cat}
@@ -402,7 +403,7 @@ export default function Home({
                   ))}
 
                   <label
-                    className="ml-1 flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-700"
+                    className="ml-1 flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                     title="Adjuntar imagen o PDF (PDF máx. 5 MB)"
                   >
                     <ImagePlus size={15} />
@@ -421,7 +422,7 @@ export default function Home({
                 <button
                   type="submit"
                   disabled={!quickContent.trim() || quickLoading}
-                  className="flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-full bg-[#0B2545] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
                 >
                   <Send size={13} />
                   {quickLoading ? quickStatus || 'Publicando...' : 'Publicar'}
@@ -432,94 +433,99 @@ export default function Home({
         </form>
       )}
 
-      {/* Buscador en tiempo real (visible en < xl; en xl está en RightPanel) */}
-      <div className="relative xl:hidden">
-        <Search
-          size={17}
-          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-        />
-        <input
-          ref={searchInputRef}
-          type="text"
-          value={searchInput}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Buscar apuntes, dudas, estudiantes o @usuario..."
-          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 placeholder-slate-400 shadow-sm outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-        />
-        {searchInput && (
-          <button
-            onClick={() => onSearchChange('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-            aria-label="Limpiar búsqueda"
-          >
-            <X size={15} />
-          </button>
-        )}
-      </div>
-
-      {/* Filtro de categorías + Toggle Solo mi carrera */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <CategoryFilter selected={category} onChange={onCategoryChange} />
+      {/* Buscador y filtros sin colisiones */}
+      <div className="space-y-2.5 border-b border-slate-200/80 bg-white px-4 py-3 dark:border-zinc-800/80 dark:bg-[#101010] sm:px-5">
+        {/* Buscador en tiempo real (visible en < xl; en xl está en RightPanel) */}
+        <div className="relative xl:hidden">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
+          />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchInput}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Buscar apuntes, dudas o estudiantes..."
+            className="w-full rounded-full border border-slate-200/80 bg-slate-100/70 py-2 pl-9 pr-9 text-sm text-slate-800 placeholder-slate-400 outline-none transition-colors focus:border-slate-300 focus:bg-white dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-zinc-700 dark:focus:bg-zinc-900"
+          />
+          {searchInput && (
+            <button
+              onClick={() => onSearchChange('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+              aria-label="Limpiar búsqueda"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
 
+        {/* Categorías en scroll horizontal limpio */}
+        <CategoryFilter selected={category} onChange={onCategoryChange} />
+
+        {/* Control separado para "Solo mi carrera" (evita colisiones o recortes en 375px) */}
         {user?.career && (
-          <button
-            type="button"
-            onClick={() => setOnlyMyCareer((prev) => !prev)}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-              onlyMyCareer
-                ? 'border-blue-900 bg-blue-900 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            }`}
-            title={`Filtrar solo publicaciones de ${user.career}`}
-          >
-            <GraduationCap size={14} />
-            <span>Solo mi carrera</span>
-          </button>
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <span className="truncate text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+              {onlyMyCareer ? `Mostrando: ${user.career}` : 'Todas las carreras'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setOnlyMyCareer((prev) => !prev)}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                onlyMyCareer
+                  ? 'bg-[#0B2545] text-white dark:bg-blue-600 dark:text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200/70 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
+              }`}
+              title={`Filtrar solo publicaciones de ${user.career}`}
+            >
+              <GraduationCap size={14} />
+              <span>Solo mi carrera</span>
+            </button>
+          </div>
         )}
       </div>
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
+        <div className="mx-4 mt-3 rounded-xl bg-red-50 p-3 text-center text-sm text-red-600 dark:bg-red-950/50 dark:text-red-300 sm:mx-5">
           {error}
         </div>
       )}
 
       {/* Resultados de estudiantes cuando hay búsqueda */}
       {!loading && hasSearch && students.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <Users size={14} className="text-blue-700" />
+        <section className="border-b border-slate-200/80 bg-slate-50/50 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/50 sm:px-5">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <Users size={14} className="text-[#0B2545] dark:text-blue-400" />
             <span>Estudiantes encontrados</span>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-200/70 dark:divide-zinc-800/80">
             {students.map((student) => (
               <Link
                 key={student.id}
                 to={`/profile/${student.username}`}
-                className="flex items-center gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-slate-50"
+                className="flex items-center gap-3 py-2 transition-colors hover:bg-white/80 dark:hover:bg-zinc-800/50"
               >
                 <div className="relative shrink-0">
                   <img
                     src={student.avatar_url}
                     alt={student.full_name}
-                    className="h-9 w-9 rounded-full bg-slate-200 object-cover"
+                    className="h-9 w-9 rounded-full bg-slate-200 object-cover dark:bg-zinc-800"
                   />
                   {isUserOnline(student.id) && (
                     <span
-                      className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                      className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#101010]"
                       title="En línea"
                     />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-900">
+                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-zinc-100">
                     {student.full_name}
                   </p>
-                  <p className="truncate text-xs text-slate-500">
-                    @{student.username} · {student.career} • {formatSemester(student.semester)}
+                  <p className="truncate text-xs text-slate-500 dark:text-zinc-400">
+                    @{student.username} · {student.career} · {formatSemester(student.semester)}
                   </p>
                 </div>
               </Link>
@@ -528,12 +534,13 @@ export default function Home({
         </section>
       )}
 
-      {/* Lista de posts o Skeleton */}
+      {/* Lista de posts continua o Skeleton */}
       {loading ? (
         <PostSkeleton count={3} />
       ) : posts.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-12 text-center shadow-sm">
-          <p className="text-sm font-medium text-slate-500">
+        <div className="px-4 py-14 text-center sm:px-5">
+          <SearchX size={32} className="mx-auto mb-2.5 text-slate-300 dark:text-zinc-600" />
+          <p className="text-sm font-medium text-slate-500 dark:text-zinc-400">
             {hasSearch
               ? `No encontramos publicaciones para "${debouncedQuery.trim()}"`
               : onlyMyCareer
@@ -546,14 +553,14 @@ export default function Home({
                 if (hasSearch) onSearchChange('');
                 if (onlyMyCareer) setOnlyMyCareer(false);
               }}
-              className="mt-2 text-xs font-semibold text-blue-700 hover:underline"
+              className="mt-2.5 text-xs font-semibold text-[#0B2545] hover:underline dark:text-blue-400"
             >
               Mostrar todas las publicaciones
             </button>
           )}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-slate-200/80 dark:divide-zinc-800/80">
           {posts.map((post) => (
             <PostCard
               key={post.id}
@@ -565,12 +572,12 @@ export default function Home({
           ))}
 
           {hasMore && (
-            <div className="pt-2 text-center">
+            <div className="px-4 py-5 text-center sm:px-5">
               <button
                 type="button"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 <ChevronDown size={15} />
                 {loadingMore ? 'Cargando más...' : 'Cargar más publicaciones'}

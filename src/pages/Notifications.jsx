@@ -113,54 +113,54 @@ export default function Notifications() {
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   return (
-    <div className="space-y-4">
+    <div>
       {/* Cabecera */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3.5 dark:border-zinc-800/80 sm:px-5">
         <div className="flex items-center gap-2">
-          <Bell size={20} className="text-blue-900" />
-          <h2 className="text-lg font-bold text-slate-900">Notificaciones</h2>
+          <Bell size={19} className="text-[#0B2545] dark:text-zinc-100" />
+          <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-100">Notificaciones</h2>
         </div>
 
         {unreadCount > 0 && (
           <button
             onClick={handleMarkAllRead}
             disabled={markingAll}
-            className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
           >
             <CheckCheck size={14} />
-            {markingAll ? 'Marcando...' : 'Marcar todas como leídas'}
+            {markingAll ? 'Marcando...' : 'Marcar todas'}
           </button>
         )}
       </div>
 
       {/* Lista o Skeleton */}
       {loading ? (
-        <div className="space-y-2.5">
+        <div className="divide-y divide-slate-200/80 dark:divide-zinc-800/80">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="flex animate-pulse items-center gap-3 rounded-xl border border-slate-200 bg-white p-4"
+              className="flex animate-pulse items-center gap-3 px-4 py-4 sm:px-5"
             >
-              <div className="h-10 w-10 rounded-full bg-slate-200" />
+              <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-zinc-800" />
               <div className="flex-1 space-y-2">
-                <div className="h-3.5 w-2/3 rounded bg-slate-200" />
-                <div className="h-2.5 w-1/3 rounded bg-slate-100" />
+                <div className="h-3.5 w-2/3 rounded bg-slate-200 dark:bg-zinc-800" />
+                <div className="h-2.5 w-1/3 rounded bg-slate-100 dark:bg-zinc-800/60" />
               </div>
             </div>
           ))}
         </div>
       ) : notifications.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center shadow-sm">
-          <Bell size={32} className="mx-auto mb-2 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">
+        <div className="px-4 py-14 text-center sm:px-5">
+          <Bell size={32} className="mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
+          <p className="text-sm font-medium text-slate-500 dark:text-zinc-400">
             No tienes notificaciones todavía
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-400 dark:text-zinc-500">
             Cuando alguien dé like o comente tus publicaciones aparecerá aquí.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="divide-y divide-slate-200/80 bg-white dark:divide-zinc-800/80 dark:bg-[#101010]">
           {notifications.map((n) => {
             const isLike = n.type === 'like';
             const actor = n.actor;
@@ -170,8 +170,8 @@ export default function Notifications() {
               <div
                 key={n.id}
                 onClick={() => handleNotificationClick(n)}
-                className={`flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50 ${
-                  !n.is_read ? 'bg-blue-50/50' : ''
+                className={`flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50 dark:hover:bg-zinc-900/60 sm:px-5 ${
+                  !n.is_read ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''
                 }`}
               >
                 {/* Avatar con icono de tipo */}
@@ -184,11 +184,11 @@ export default function Notifications() {
                     <img
                       src={actor?.avatar_url}
                       alt={actor?.full_name}
-                      className="h-10 w-10 rounded-full bg-slate-200 object-cover"
+                      className="h-10 w-10 rounded-full bg-slate-200 object-cover dark:bg-zinc-800"
                     />
                   </Link>
                   <span
-                    className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-white ${
+                    className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-white dark:ring-[#101010] ${
                       isLike ? 'bg-red-500 text-white' : 'bg-blue-700 text-white'
                     }`}
                   >
@@ -198,29 +198,29 @@ export default function Notifications() {
 
                 {/* Texto */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-slate-700">
+                  <p className="text-sm text-slate-700 dark:text-zinc-300">
                     <Link
                       to={actorUrl}
                       onClick={(e) => e.stopPropagation()}
-                      className="font-semibold text-slate-900 hover:underline"
+                      className="font-semibold text-slate-900 hover:underline dark:text-zinc-100"
                     >
                       {actor?.full_name || 'Un estudiante'}
                     </Link>{' '}
                     {isLike ? 'le gustó tu publicación' : 'comentó tu publicación'}
                   </p>
                   {n.post?.content && (
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                    <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-zinc-400">
                       "{n.post.content}"
                     </p>
                   )}
-                  <p className="mt-1 text-[11px] font-medium text-slate-400">
+                  <p className="mt-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
                     {formatRelativeTime(n.created_at)}
                   </p>
                 </div>
 
                 {/* Punto de no leída */}
                 {!n.is_read && (
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
                 )}
               </div>
             );

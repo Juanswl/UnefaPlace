@@ -5,14 +5,16 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Compass, Bell, User, PlusCircle, LogOut } from 'lucide-react';
+import { Home, Compass, Bell, User, PlusCircle, LogOut, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import supabase from '../lib/supabaseClient';
 import { getUnreadNotificationsCount } from '../services/notificationService';
 import AppLogo from './AppLogo';
 
 export default function Sidebar({ onCreatePost, onExplore }) {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
@@ -80,17 +82,28 @@ export default function Sidebar({ onCreatePost, onExplore }) {
   const navLinkClass = (active) =>
     `flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
       active
-        ? 'bg-blue-50 text-blue-900'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        ? 'bg-blue-50 text-blue-900 dark:bg-zinc-800/90 dark:text-zinc-100'
+        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
     }`;
 
   return (
     <aside className="hidden lg:flex w-64 shrink-0 sticky top-0 h-screen flex-col justify-between p-4">
       {/* Parte superior: Logo + Navegación + Botón Publicar */}
       <div className="space-y-6">
-        <Link to="/" className="flex items-center px-2">
-          <AppLogo variant="full" theme="light" size={38} />
-        </Link>
+        <div className="flex items-center justify-between px-2">
+          <Link to="/" className="flex items-center">
+            <AppLogo variant="full" theme={isDark ? 'dark' : 'light'} size={38} />
+          </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            title={isDark ? 'Modo claro' : 'Modo oscuro'}
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </div>
 
         <nav className="space-y-1">
           <Link to="/" className={navLinkClass(location.pathname === '/')}>
@@ -117,7 +130,7 @@ export default function Sidebar({ onCreatePost, onExplore }) {
                 strokeWidth={location.pathname === '/notifications' ? 2.4 : 1.9}
               />
               {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
+                <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]" />
               )}
             </div>
             <span>Notificaciones</span>
@@ -145,34 +158,34 @@ export default function Sidebar({ onCreatePost, onExplore }) {
 
         <button
           onClick={onCreatePost}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-900 px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-800 hover:shadow active:scale-[0.99]"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0B2545] px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-900 active:scale-[0.99] dark:bg-blue-600 dark:hover:bg-blue-500"
         >
-          <PlusCircle size={19} className="text-amber-400" />
+          <PlusCircle size={18} className="text-amber-400" />
           <span>Publicar</span>
         </button>
       </div>
 
       {/* Parte inferior: Tarjeta del usuario + Logout */}
       {user && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
-          <Link to="/profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-slate-50">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-zinc-900">
+          <Link to="/profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800">
             <img
               src={user.avatar_url}
               alt={user.full_name}
-              className="h-9 w-9 shrink-0 rounded-full bg-slate-200 object-cover"
+              className="h-9 w-9 shrink-0 rounded-full bg-slate-200 object-cover dark:bg-zinc-800"
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-slate-900">
+              <p className="truncate text-xs font-bold text-slate-900 dark:text-zinc-100">
                 {user.full_name}
               </p>
-              <p className="truncate text-[11px] text-slate-500">
+              <p className="truncate text-[11px] text-slate-500 dark:text-zinc-400">
                 @{user.username}
               </p>
             </div>
           </Link>
           <button
             onClick={handleLogout}
-            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
           >

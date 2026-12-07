@@ -10,24 +10,20 @@
     <link rel="icon" type="image/png" href="/pwa-192x192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>UnefaPlace</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('unefaplace-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="bg-white text-slate-900 antialiased dark:bg-[#0A0A0A] dark:text-zinc-100">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script>
-  (function () {
-    const cleanNetlify = () => {
-      document.querySelectorAll('body > *').forEach((el) => {
-        if (el.id === 'root' || el.tagName === 'SCRIPT') return;
-        const html = (el.outerHTML || '').toLowerCase();
-        if (el.shadowRoot || html.includes('netlify')) {
-          el.remove();
-        }
-      });
-    };
-    cleanNetlify();
-    new MutationObserver(cleanNetlify).observe(document.body, { childList: true });
-  })();
-</script>
   </body>
 </html>
