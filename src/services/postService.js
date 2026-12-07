@@ -256,19 +256,22 @@ export async function createPost({ content, category, imageUrl }) {
 }
 
 /**
- * Eliminar un post y limpiar su archivo adjunto en Storage si pertenece a la carpeta del usuario.
+ * Eliminar un post (propio o como admin, validado por RLS) y limpiar su archivo adjunto en Storage si pertenece al usuario.
  */
 export async function deletePost(postId, imageUrl = null) {
   const userId = await requireUserId();
   if (!postId) throw new Error('ID de publicación inválido.');
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('posts')
     .delete()
     .eq('id', postId)
-    .eq('user_id', userId);
+    .select('id');
 
   if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error('No tienes permisos para eliminar esta publicación.');
+  }
 
   const filePath = extractPostImagePath(imageUrl);
   if (filePath && filePath.startsWith(`${userId}/`)) {
@@ -512,19 +515,22 @@ export async function toggleCommentLike(commentId) {
 }
 
 /**
- * Eliminar un comentario propio.
+ * Eliminar un comentario (propio o como admin, validado por RLS).
  */
 export async function deleteComment(commentId) {
-  const userId = await requireUserId();
+  await requireUserId();
   if (!commentId) throw new Error('ID de comentario inválido.');
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('comments')
     .delete()
     .eq('id', commentId)
-    .eq('user_id', userId);
+    .select('id');
 
   if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error('No tienes permisos para eliminar este comentario.');
+  }
 }
 
 /**
