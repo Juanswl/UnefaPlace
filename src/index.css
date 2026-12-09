@@ -52,10 +52,24 @@ iframe[src*="netlify"] {
   animation: micro-fade-up 180ms ease-out both;
 }
 
+@keyframes micro-fade {
+  from{
+    opacity: 0;
+  }
+  to{
+    opacity: 1;
+  }
+}
+
+animate-micro-fade {
+      animation: micro-fade 160ms ease-out both;
+}
+
 /* Respeto a preferencias de movimiento reducido del sistema */
 @media (prefers-reduced-motion: reduce) {
   .animate-micro-pop,
-  .animate-micro-fade-up {
+  .animate-micro-fade-up,
+  .animate-micro-fade {
     animation: none !important;
   }
 }

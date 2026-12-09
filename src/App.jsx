@@ -41,7 +41,7 @@ function AuthLayout({
         <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
 
         <main className="mx-auto w-full max-w-lg bg-white pb-20 pt-[4.5rem] dark:bg-[#101010] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200/80 lg:py-0 dark:lg:border-zinc-800/80">
-          <div key={location.pathname} className="animate-micro-fade-up">
+          <div key={location.pathname} className="animate-micro-fade">
             {children}
           </div>
         </main>
