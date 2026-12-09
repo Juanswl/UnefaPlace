@@ -1,7 +1,7 @@
 /**
- * Navbar.jsx
- * Barra de navegación superior fija para móvil (< lg).
- * Muestra el logo oficial, botón de tema, campana de notificaciones y cerrar sesión.
+- Navbar.jsx
+- Barra de navegación superior fija para móvil (< lg).
+- Muestra el logo oficial, botón de tema, campana de notificaciones y cerrar sesión.
  */
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -24,7 +24,9 @@ export default function Navbar() {
       const count = await getUnreadNotificationsCount(user.id);
       setUnreadCount(count);
     } catch (err) {
-      console.error('Error consultando notificaciones:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error consultando notificaciones:', err);
+      }
     }
   }, [user]);
 
@@ -67,7 +69,9 @@ export default function Navbar() {
     try {
       await logout();
     } catch (err) {
-      console.error('Error al cerrar sesión:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error al cerrar sesión:', err);
+      }
     }
   };
 
@@ -76,7 +80,10 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-lg items-center justify-between px-4 pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 w-full items-center justify-between">
           {/* Logo oficial + nombre */}
-          <Link to="/" className="flex items-center">
+          <Link
+            to="/"
+            className="flex touch-manipulation select-none items-center transition-transform duration-150 active:scale-95"
+          >
             <AppLogo variant="full" theme={isDark ? 'dark' : 'light'} size={28} />
           </Link>
 
@@ -85,30 +92,34 @@ export default function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="touch-manipulation select-none rounded-full p-2 text-slate-600 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               title={isDark ? 'Modo claro' : 'Modo oscuro'}
             >
-              {isDark ? <Sun size={19} /> : <Moon size={19} />}
+              <span key={isDark ? 'sun' : 'moon'} className="inline-flex animate-micro-pop">
+                {isDark ? <Sun size={19} /> : <Moon size={19} />}
+              </span>
             </button>
 
             <Link
               to="/notifications"
-              className="relative rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="relative touch-manipulation select-none rounded-full p-2 text-slate-600 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label="Notificaciones"
             >
               <Bell size={20} />
               {unreadCount > 0 && (
                 <span
-                  className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]"
+                  key={unreadCount}
+                  className="absolute right-1.5 top-1.5 h-2.5 w-2.5 animate-micro-pop rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]"
                   title={`${unreadCount} sin leer`}
                 />
               )}
             </Link>
 
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="flex touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-all duration-150 active:scale-95 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label="Cerrar sesión"
             >
               <LogOut size={18} />

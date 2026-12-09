@@ -1,8 +1,8 @@
 /**
- * Home.jsx
- * Página principal con el feed de publicaciones.
- * Incluye caja rápida de publicación en escritorio (lg:block), buscador en tiempo real,
- * filtro por categorías y carrera, paginación, skeletons y estados vacíos.
+- Home.jsx
+- Página principal con el feed de publicaciones.
+- Incluye caja rápida de publicación en escritorio (lg:block), buscador en tiempo real,
+- filtro por categorías y carrera, paginación, skeletons y estados vacíos.
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -92,7 +92,9 @@ export default function Home({
       setHasMore(feedResult.hasMore);
       setStudents(studentsData);
     } catch (err) {
-      console.error('Error cargando feed:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error cargando feed:', err);
+      }
       setError('Error al cargar las publicaciones. Intenta de nuevo.');
     } finally {
       setLoading(false);
@@ -125,7 +127,9 @@ export default function Home({
       setPage(nextPage);
       setHasMore(moreAvailable);
     } catch (err) {
-      console.error('Error cargando más publicaciones:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error cargando más publicaciones:', err);
+      }
     } finally {
       setLoadingMore(false);
     }
@@ -160,7 +164,9 @@ export default function Home({
               return [incoming, ...prev];
             });
           } catch (err) {
-            console.error('Error procesando nuevo post en tiempo real:', err);
+            if (import.meta.env.DEV) {
+              console.error('Error procesando nuevo post en tiempo real:', err);
+            }
           }
         }
       )
@@ -191,7 +197,9 @@ export default function Home({
               )
             );
           } catch (err) {
-            console.error('Error actualizando likes en tiempo real:', err);
+            if (import.meta.env.DEV) {
+              console.error('Error actualizando likes en tiempo real:', err);
+            }
           }
         }
       )
@@ -314,7 +322,7 @@ export default function Home({
   return (
     <div>
       {/* Título de sección en escritorio */}
-      <div className="hidden lg:flex items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-zinc-800/80">
+      <div className="hidden items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-zinc-800/80 lg:flex">
         <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100">Inicio</h2>
       </div>
 
@@ -322,7 +330,7 @@ export default function Home({
       {user && (
         <form
           onSubmit={handleQuickSubmit}
-          className="hidden lg:block border-b border-slate-200/80 bg-white px-5 py-4 dark:border-zinc-800/80 dark:bg-[#101010]"
+          className="hidden border-b border-slate-200/80 bg-white px-5 py-4 dark:border-zinc-800/80 dark:bg-[#101010] lg:block"
         >
           <div className="flex gap-3">
             <img
@@ -340,7 +348,7 @@ export default function Home({
               />
 
               {quickImageFile && quickIsPdf ? (
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex animate-micro-fade-up items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
                       <FileText size={18} />
@@ -357,7 +365,7 @@ export default function Home({
                   <button
                     type="button"
                     onClick={handleRemoveQuickImage}
-                    className="rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    className="touch-manipulation select-none rounded-full p-1 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                     aria-label="Quitar PDF"
                   >
                     <X size={15} />
@@ -365,7 +373,7 @@ export default function Home({
                 </div>
               ) : (
                 quickImagePreview && (
-                  <div className="relative overflow-hidden rounded-2xl border border-slate-200/70 dark:border-zinc-800">
+                  <div className="relative animate-micro-fade-up overflow-hidden rounded-2xl border border-slate-200/70 dark:border-zinc-800">
                     <img
                       src={quickImagePreview}
                       alt="Vista previa"
@@ -374,7 +382,7 @@ export default function Home({
                     <button
                       type="button"
                       onClick={handleRemoveQuickImage}
-                      className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white hover:bg-black"
+                      className="absolute right-2 top-2 flex touch-manipulation select-none items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white transition-all duration-150 active:scale-95 hover:bg-black"
                     >
                       <Trash2 size={12} />
                       Quitar
@@ -383,7 +391,11 @@ export default function Home({
                 )
               )}
 
-              {quickError && <p className="text-xs text-red-500 dark:text-red-400">{quickError}</p>}
+              {quickError && (
+                <p className="animate-micro-fade-up text-xs text-red-500 dark:text-red-400">
+                  {quickError}
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -392,7 +404,7 @@ export default function Home({
                       key={cat}
                       type="button"
                       onClick={() => setQuickCategory(cat)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      className={`touch-manipulation select-none rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-95 ${
                         quickCategory === cat
                           ? 'bg-[#0B2545] text-white dark:bg-zinc-100 dark:text-zinc-900'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
@@ -403,7 +415,7 @@ export default function Home({
                   ))}
 
                   <label
-                    className="ml-1 flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    className="ml-1 flex cursor-pointer touch-manipulation select-none items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-slate-500 transition-all duration-150 active:scale-95 hover:bg-slate-100 hover:text-slate-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                     title="Adjuntar imagen o PDF (PDF máx. 5 MB)"
                   >
                     <ImagePlus size={15} />
@@ -422,7 +434,7 @@ export default function Home({
                 <button
                   type="submit"
                   disabled={!quickContent.trim() || quickLoading}
-                  className="flex items-center gap-1.5 rounded-full bg-[#0B2545] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  className="flex touch-manipulation select-none items-center gap-1.5 rounded-full bg-[#0B2545] px-4 py-1.5 text-xs font-semibold text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
                 >
                   <Send size={13} />
                   {quickLoading ? quickStatus || 'Publicando...' : 'Publicar'}
@@ -451,8 +463,9 @@ export default function Home({
           />
           {searchInput && (
             <button
+              type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 touch-manipulation select-none rounded-full p-1 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-slate-200/70 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
               aria-label="Limpiar búsqueda"
             >
               <X size={14} />
@@ -472,7 +485,7 @@ export default function Home({
             <button
               type="button"
               onClick={() => setOnlyMyCareer((prev) => !prev)}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              className={`inline-flex shrink-0 touch-manipulation select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-95 ${
                 onlyMyCareer
                   ? 'bg-[#0B2545] text-white dark:bg-blue-600 dark:text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200/70 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
@@ -488,14 +501,14 @@ export default function Home({
 
       {/* Error */}
       {error && (
-        <div className="mx-4 mt-3 rounded-xl bg-red-50 p-3 text-center text-sm text-red-600 dark:bg-red-950/50 dark:text-red-300 sm:mx-5">
+        <div className="mx-4 mt-3 animate-micro-fade-up rounded-xl bg-red-50 p-3 text-center text-sm text-red-600 dark:bg-red-950/50 dark:text-red-300 sm:mx-5">
           {error}
         </div>
       )}
 
       {/* Resultados de estudiantes cuando hay búsqueda */}
       {!loading && hasSearch && students.length > 0 && (
-        <section className="border-b border-slate-200/80 bg-slate-50/50 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/50 sm:px-5">
+        <section className="animate-micro-fade-up border-b border-slate-200/80 bg-slate-50/50 px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/50 sm:px-5">
           <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
             <Users size={14} className="text-[#0B2545] dark:text-blue-400" />
             <span>Estudiantes encontrados</span>
@@ -538,7 +551,7 @@ export default function Home({
       {loading ? (
         <PostSkeleton count={3} />
       ) : posts.length === 0 ? (
-        <div className="px-4 py-14 text-center sm:px-5">
+        <div className="animate-micro-fade-up px-4 py-14 text-center sm:px-5">
           <SearchX size={32} className="mx-auto mb-2.5 text-slate-300 dark:text-zinc-600" />
           <p className="text-sm font-medium text-slate-500 dark:text-zinc-400">
             {hasSearch
@@ -549,11 +562,12 @@ export default function Home({
           </p>
           {(hasSearch || onlyMyCareer) && (
             <button
+              type="button"
               onClick={() => {
                 if (hasSearch) onSearchChange('');
                 if (onlyMyCareer) setOnlyMyCareer(false);
               }}
-              className="mt-2.5 text-xs font-semibold text-[#0B2545] hover:underline dark:text-blue-400"
+              className="mt-2.5 touch-manipulation select-none text-xs font-semibold text-[#0B2545] transition-transform duration-150 active:scale-95 hover:underline dark:text-blue-400"
             >
               Mostrar todas las publicaciones
             </button>
@@ -562,13 +576,14 @@ export default function Home({
       ) : (
         <div className="divide-y divide-slate-200/80 dark:divide-zinc-800/80">
           {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              onLikeUpdate={handleLikeUpdate}
-              onSaveUpdate={handleSaveUpdate}
-              onDelete={handleDeletePost}
-            />
+            <div key={post.id} className="animate-micro-fade-up">
+              <PostCard
+                post={post}
+                onLikeUpdate={handleLikeUpdate}
+                onSaveUpdate={handleSaveUpdate}
+                onDelete={handleDeletePost}
+              />
+            </div>
           ))}
 
           {hasMore && (
@@ -577,7 +592,7 @@ export default function Home({
                 type="button"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-5 py-2 text-xs font-semibold text-slate-700 transition-all duration-150 active:scale-95 hover:bg-slate-100 disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 <ChevronDown size={15} />
                 {loadingMore ? 'Cargando más...' : 'Cargar más publicaciones'}

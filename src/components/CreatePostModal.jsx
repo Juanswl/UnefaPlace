@@ -1,7 +1,7 @@
 /**
- * CreatePostModal.jsx
- * Modal para crear una nueva publicación.
- * Soporta texto, categoría, imágenes (con compresión automática) y PDFs (máx. 5 MB).
+- CreatePostModal.jsx
+- Modal para crear una nueva publicación.
+- Soporta texto, categoría, imágenes (con compresión automática) y PDFs (máx. 5 MB).
  */
 import { useState, useRef } from 'react';
 import { X, ImagePlus, FileText, Send, Trash2 } from 'lucide-react';
@@ -120,18 +120,19 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
     <div className="fixed inset-0 z-60 flex items-end justify-center sm:items-center sm:p-4">
       {/* Overlay oscuro */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
       {/* Panel del modal */}
-      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl dark:border dark:border-zinc-800 dark:bg-zinc-900 sm:max-w-lg sm:rounded-2xl">
+      <div className="relative max-h-[90vh] w-full animate-micro-fade-up overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl dark:border dark:border-zinc-800 dark:bg-zinc-900 sm:max-w-lg sm:rounded-2xl">
         {/* Cabecera */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-100">Nueva publicación</h2>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="touch-manipulation select-none rounded-full p-1.5 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             aria-label="Cerrar"
           >
             <X size={20} />
@@ -159,7 +160,7 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`touch-manipulation select-none rounded-full px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-95 ${
                     category === cat
                       ? 'bg-[#0B2545] text-white dark:bg-zinc-100 dark:text-zinc-900'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
@@ -178,7 +179,7 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
             </label>
 
             {attachmentFile && isPdf ? (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
+              <div className="flex animate-micro-fade-up items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
                     <FileText size={20} />
@@ -195,14 +196,14 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
                 <button
                   type="button"
                   onClick={handleRemoveAttachment}
-                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                  className="touch-manipulation select-none rounded-full p-1.5 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
                   aria-label="Quitar archivo"
                 >
                   <X size={16} />
                 </button>
               </div>
             ) : imagePreview ? (
-              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800">
+              <div className="relative animate-micro-fade-up overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800">
                 <img
                   src={imagePreview}
                   alt="Vista previa"
@@ -211,7 +212,7 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
                 <button
                   type="button"
                   onClick={handleRemoveAttachment}
-                  className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-black"
+                  className="absolute right-2 top-2 flex touch-manipulation select-none items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white transition-all duration-150 active:scale-95 hover:bg-black"
                   aria-label="Quitar imagen"
                 >
                   <Trash2 size={13} />
@@ -219,7 +220,7 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
                 </button>
               </div>
             ) : (
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm font-medium text-slate-500 transition-colors hover:border-blue-400 hover:bg-blue-50/40 hover:text-blue-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-blue-500 dark:hover:bg-zinc-800 dark:hover:text-blue-400">
+              <label className="flex cursor-pointer touch-manipulation select-none items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm font-medium text-slate-500 transition-all duration-150 active:scale-[0.99] hover:border-blue-400 hover:bg-blue-50/40 hover:text-blue-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-blue-500 dark:hover:bg-zinc-800 dark:hover:text-blue-400">
                 <ImagePlus size={18} />
                 <FileText size={16} />
                 <span>Foto / PDF</span>
@@ -235,13 +236,17 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
           </div>
 
           {/* Error */}
-          {error && <p className="text-sm text-red-500 dark:text-red-400">{error}</p>}
+          {error && (
+            <p className="animate-micro-fade-up text-sm text-red-500 dark:text-red-400">
+              {error}
+            </p>
+          )}
 
           {/* Botón de publicar */}
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0B2545] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="flex w-full touch-manipulation select-none items-center justify-center gap-2 rounded-full bg-[#0B2545] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 active:scale-[0.98] hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
           >
             <Send size={16} />
             {loading ? statusText || 'Publicando...' : 'Publicar'}

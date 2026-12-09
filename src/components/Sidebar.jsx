@@ -1,7 +1,7 @@
 /**
- * Sidebar.jsx
- * Barra lateral izquierda fija para pantallas de escritorio (lg:flex).
- * Contiene AppLogo, navegación principal, botón de publicar y tarjeta de usuario.
+- Sidebar.jsx
+- Barra lateral izquierda fija para pantallas de escritorio (lg:flex).
+- Contiene AppLogo, navegación principal, botón de publicar y tarjeta de usuario.
  */
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -25,7 +25,9 @@ export default function Sidebar({ onCreatePost, onExplore }) {
       const count = await getUnreadNotificationsCount(user.id);
       setUnreadCount(count);
     } catch (err) {
-      console.error('Error consultando notificaciones:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error consultando notificaciones:', err);
+      }
     }
   }, [user]);
 
@@ -68,7 +70,9 @@ export default function Sidebar({ onCreatePost, onExplore }) {
     try {
       await logout();
     } catch (err) {
-      console.error('Error al cerrar sesión:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error al cerrar sesión:', err);
+      }
     }
   };
 
@@ -80,34 +84,50 @@ export default function Sidebar({ onCreatePost, onExplore }) {
   };
 
   const navLinkClass = (active) =>
-    `flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
+    `flex touch-manipulation select-none items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-all duration-150 active:scale-[0.98] ${
       active
         ? 'bg-blue-50 text-blue-900 dark:bg-zinc-800/90 dark:text-zinc-100'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
     }`;
 
+  const isHomeActive = location.pathname === '/';
+  const isNotificationsActive = location.pathname === '/notifications';
+  const isProfileActive =
+    location.pathname === '/profile' ||
+    (user && location.pathname === `/profile/${user.username}`);
+
   return (
-    <aside className="hidden lg:flex w-64 shrink-0 sticky top-0 h-screen flex-col justify-between p-4">
+    <aside className="hidden h-screen w-64 shrink-0 sticky top-0 flex-col justify-between p-4 lg:flex">
       {/* Parte superior: Logo + Navegación + Botón Publicar */}
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2">
-          <Link to="/" className="flex items-center">
+          <Link
+            to="/"
+            className="flex touch-manipulation select-none items-center transition-transform duration-150 active:scale-95"
+          >
             <AppLogo variant="full" theme={isDark ? 'dark' : 'light'} size={38} />
           </Link>
           <button
             type="button"
             onClick={toggleTheme}
-            className="rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="touch-manipulation select-none rounded-full p-2 text-slate-500 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             title={isDark ? 'Modo claro' : 'Modo oscuro'}
           >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            <span key={isDark ? 'sb-sun' : 'sb-moon'} className="inline-flex animate-micro-pop">
+              {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            </span>
           </button>
         </div>
 
         <nav className="space-y-1">
-          <Link to="/" className={navLinkClass(location.pathname === '/')}>
-            <Home size={21} strokeWidth={location.pathname === '/' ? 2.4 : 1.9} />
+          <Link to="/" className={navLinkClass(isHomeActive)}>
+            <Home
+              key={isHomeActive ? 'sb-home-active' : 'sb-home-inactive'}
+              size={21}
+              strokeWidth={isHomeActive ? 2.4 : 1.9}
+              className={isHomeActive ? 'animate-micro-pop' : ''}
+            />
             <span>Inicio</span>
           </Link>
 
@@ -122,12 +142,14 @@ export default function Sidebar({ onCreatePost, onExplore }) {
 
           <Link
             to="/notifications"
-            className={navLinkClass(location.pathname === '/notifications')}
+            className={navLinkClass(isNotificationsActive)}
           >
             <div className="relative">
               <Bell
+                key={isNotificationsActive ? 'sb-notif-active' : 'sb-notif-inactive'}
                 size={21}
-                strokeWidth={location.pathname === '/notifications' ? 2.4 : 1.9}
+                strokeWidth={isNotificationsActive ? 2.4 : 1.9}
+                className={isNotificationsActive ? 'animate-micro-pop' : ''}
               />
               {unreadCount > 0 && (
                 <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]" />
@@ -135,7 +157,10 @@ export default function Sidebar({ onCreatePost, onExplore }) {
             </div>
             <span>Notificaciones</span>
             {unreadCount > 0 && (
-              <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
+              <span
+                key={unreadCount}
+                className="ml-auto animate-micro-pop rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white"
+              >
                 {unreadCount}
               </span>
             )}
@@ -143,22 +168,22 @@ export default function Sidebar({ onCreatePost, onExplore }) {
 
           <Link
             to="/profile"
-            className={navLinkClass(
-              location.pathname === '/profile' ||
-                (user && location.pathname === `/profile/${user.username}`)
-            )}
+            className={navLinkClass(isProfileActive)}
           >
             <User
+              key={isProfileActive ? 'sb-profile-active' : 'sb-profile-inactive'}
               size={21}
               strokeWidth={location.pathname.startsWith('/profile') ? 2.4 : 1.9}
+              className={isProfileActive ? 'animate-micro-pop' : ''}
             />
             <span>Mi Perfil</span>
           </Link>
         </nav>
 
         <button
+          type="button"
           onClick={onCreatePost}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0B2545] px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-900 active:scale-[0.99] dark:bg-blue-600 dark:hover:bg-blue-500"
+          className="flex w-full touch-manipulation select-none items-center justify-center gap-2 rounded-full bg-[#0B2545] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-blue-900 active:scale-[0.98] dark:bg-blue-600 dark:hover:bg-blue-500"
         >
           <PlusCircle size={18} className="text-amber-400" />
           <span>Publicar</span>
@@ -168,7 +193,10 @@ export default function Sidebar({ onCreatePost, onExplore }) {
       {/* Parte inferior: Tarjeta del usuario + Logout */}
       {user && (
         <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-zinc-900">
-          <Link to="/profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800">
+          <Link
+            to="/profile"
+            className="flex min-w-0 flex-1 touch-manipulation select-none items-center gap-2.5 rounded-lg p-1 transition-all duration-150 active:scale-[0.98] hover:bg-slate-50 dark:hover:bg-zinc-800"
+          >
             <img
               src={user.avatar_url}
               alt={user.full_name}
@@ -184,8 +212,9 @@ export default function Sidebar({ onCreatePost, onExplore }) {
             </div>
           </Link>
           <button
+            type="button"
             onClick={handleLogout}
-            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+            className="touch-manipulation select-none rounded-lg p-2 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-red-50 hover:text-red-600 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
           >

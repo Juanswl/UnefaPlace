@@ -40,12 +40,12 @@
 - **Resiliencia ante fallos de red:** Si `getProfile` falla temporalmente al cargar la sesión, **no** ejecutar `setUser(null)` (eso expulsa al usuario al `/login`); conservar el estado previo o un objeto mínimo derivado de `authUser` con `is_admin: false`.
 - **Control de concurrencia:** Mantener `activeRequestRef` e `isMounted` para evitar *race conditions* al iniciar/cerrar sesión.
 
-### Enrutamiento, Componentes y UI/UX (`src/App.jsx`, `src/components/`)
+### Enrutamiento, Componentes y UI/UX (`src/App.jsx`, `src/components/`, `src/index.css`)
 - **Limpieza al cerrar sesión:** Cuando `user` pasa a `null`, cerrar `CreatePostModal`, limpiar `newPost`, resetear `category` a `'Todos'` y limpiar `searchInput`.
 - **Modal protegido:** Renderizar `<CreatePostModal />` únicamente cuando `user` exista (`{user && <CreatePostModal ... />}`).
 - **Espaciado superior:** Mantener `pt-[4.5rem]` en `<main>` dentro de `AuthLayout` para compatibilidad consistente entre versiones de Tailwind con el `Navbar` móvil fijo.
 - **Avatares con fallback (`src/components/Avatar.jsx`):** Usar siempre el componente reutilizable `<Avatar />` (con fallback automático a iniciales si `avatar_url` es nulo o falla al cargar) en tarjetas (`PostCard.jsx`), detalle (`PostDetail.jsx`) y perfil (`Profile.jsx`), evitando etiquetas `<img>` directas sin manejo de error.
-- **Estética plana y escala táctil móvil:** Mantener el diseño plano tipo hilo/editorial (sin burbujas en comentarios) en `PostCard.jsx` y `PostDetail.jsx` para coherencia visual, y conservar tamaños de íconos legibles en móvil (`>= 14px–16px` en acciones secundarias y `18px–20px` en acciones principales) con `touch-manipulation select-none`.
+- **Estética plana, escala táctil y micro-interacciones:** Mantener el diseño plano tipo hilo/editorial (sin burbujas en comentarios) en `PostCard.jsx` y `PostDetail.jsx`, conservar tamaños de íconos legibles en móvil (`>= 14px–16px` en acciones secundarias y `18px–20px` en acciones principales) con `touch-manipulation select-none`, y usar utilidades cortas (`animate-micro-pop` de `200ms`, `animate-micro-fade-up` de `180ms` y `active:scale-*`) definidas en `src/index.css` respetando `@media (prefers-reduced-motion: reduce)` sin interferir con candados `useRef` ni suscripciones Realtime.
 
 ---
 
@@ -64,6 +64,11 @@
 - **Entradas, búsquedas y archivos:** En `postService.js` se sanitiza y acota la búsqueda (`sanitizeSearchTerm`, escapando `%`, `_` y `\`), se valida `.trim()`, longitudes máximas y categorías permitidas, y se restringe `image_url` al bucket oficial `post-images` (borrando en Storage solo rutas bajo `${userId}/`).
 - **Concurrencia y notificaciones:** `PostCard.jsx` y `PostDetail.jsx` usan candados con `useRef` (`likeInFlightRef`, `saveInFlightRef`, `postLikeInFlightRef`, `commentLikeInFlightRef`, `lastLikeTimeRef`) junto con `touch-manipulation select-none` para frenar clics rápidos/rebotes táctiles y evitar pisados de estado; `toggleLike`, `toggleCommentLike` y `toggleSavePost` tratan `23505` de forma idempotente; las notificaciones en `notificationService.js` toman `actor_id` de sesión, filtran por `user_id` autenticado, acotan límites y aíslan fallos en `try/catch` sin romper likes ni comentarios.
 - **Hilos de comentarios y moderación (`PostDetail.jsx`):** Comentarios en estilo plano agrupados en hilos de 1 nivel (`parent_id`), respuestas apuntando siempre al comentario raíz, suscripción Realtime (`INSERT`/`DELETE`), reacciones por comentario y eliminación habilitada tanto para el autor como para administradores (`canDeleteComment = Boolean(isCommentOwner || user?.is_admin)`).
+
+### Micro-interacciones y feedback visual (Ronda de UX)
+- **Utilidades CSS (`src/index.css`):** Clases `.animate-micro-pop` (`200ms`) y `.animate-micro-fade-up` (`180ms`) con respaldo en `@media (prefers-reduced-motion: reduce)` y `touch-manipulation select-none` en controles interactivos.
+- **Navegación y transiciones (`App.jsx`, `Navbar.jsx`, `BottomNav.jsx`, `Sidebar.jsx`):** Transición suave por ruta en `AuthLayout`, feedback táctil en botones/enlaces, pulso en cambio de tema, activación de pestañas y contador de notificaciones sin alterar la lógica de sesión ni las suscripciones Realtime.
+- **Feed, detalle y creación (`Home.jsx`, `PostCard.jsx`, `PostDetail.jsx`, `CreatePostModal.jsx`):** Pulso al activar likes/guardados en posts y comentarios, entrada suave de comentarios, paneles y tarjetas nuevas, y respuesta táctil sin tocar los candados de concurrencia, Optimistic UI ni validaciones de adjuntos.
 
 ### Base de datos y Storage (Supabase)
 - **Integridad:** Restricciones `UNIQUE` en `likes`, `saved_posts` y `comment_likes (comment_id, user_id)` para prevenir duplicados por concurrencia; trigger de validación de 1 nivel en `comments.parent_id`.

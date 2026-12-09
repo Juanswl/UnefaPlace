@@ -1,8 +1,8 @@
 /**
- * PostDetail.jsx
- * Vista de detalle de una publicación.
- * Muestra el post completo, Optimistic UI en likes y comentarios,
- * comentarios planos tipo hilo de 1 nivel, enlaces a perfiles y eliminación propia o de admin.
+- PostDetail.jsx
+- Vista de detalle de una publicación.
+- Muestra el post completo, Optimistic UI en likes y comentarios,
+- comentarios planos tipo hilo de 1 nivel, enlaces a perfiles y eliminación propia o de admin.
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -317,7 +317,10 @@ export default function PostDetail() {
     const commentLikesCount = Number(comment.likesCount) || 0;
 
     return (
-      <div key={comment.id} className="group flex items-start gap-2.5">
+      <div
+        key={comment.id}
+        className="group flex animate-micro-fade-up items-start gap-2.5"
+      >
         <Link to={commentAuthorUrl} className="mt-0.5 shrink-0">
           <Avatar
             src={comment.author?.avatar_url}
@@ -341,7 +344,7 @@ export default function PostDetail() {
           </div>
 
           {canDeleteComment && confirmDeleteCommentId === comment.id ? (
-            <div className="mt-1.5 inline-flex items-center gap-2 rounded-xl bg-red-50 px-2.5 py-1 text-xs dark:bg-red-950/50">
+            <div className="mt-1.5 inline-flex animate-micro-fade-up items-center gap-2 rounded-xl bg-red-50 px-2.5 py-1 text-xs dark:bg-red-950/50">
               <span className="font-medium text-red-600 dark:text-red-400">
                 {isCommentOwner ? '¿Borrar comentario?' : '¿Borrar como admin?'}
               </span>
@@ -372,13 +375,18 @@ export default function PostDetail() {
               <button
                 type="button"
                 onClick={() => handleCommentLike(comment)}
-                className={`inline-flex min-h-7 touch-manipulation select-none items-center gap-1.5 rounded-full py-0.5 pr-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-7 touch-manipulation select-none items-center gap-1.5 rounded-full py-0.5 pr-1.5 text-xs font-medium transition-all duration-150 active:scale-95 ${
                   comment.isLiked
                     ? 'text-red-500 dark:text-red-400'
                     : 'text-slate-500 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400'
                 }`}
               >
-                <Heart size={15} fill={comment.isLiked ? 'currentColor' : 'none'} />
+                <Heart
+                  key={comment.isLiked ? 'c-liked' : 'c-unliked'}
+                  size={15}
+                  fill={comment.isLiked ? 'currentColor' : 'none'}
+                  className={comment.isLiked ? 'animate-micro-pop' : ''}
+                />
                 <span>{commentLikesCount > 0 ? commentLikesCount : 'Me gusta'}</span>
               </button>
 
@@ -386,7 +394,7 @@ export default function PostDetail() {
                 <button
                   type="button"
                   onClick={() => handleStartReply(comment, rootId || comment.id)}
-                  className="inline-flex min-h-7 touch-manipulation select-none items-center rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  className="inline-flex min-h-7 touch-manipulation select-none items-center rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-500 transition-all duration-150 active:scale-95 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                 >
                   Responder
                 </button>
@@ -396,7 +404,7 @@ export default function PostDetail() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteCommentId(comment.id)}
-                  className="inline-flex min-h-7 touch-manipulation select-none items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-400 transition-colors hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400"
+                  className="inline-flex min-h-7 touch-manipulation select-none items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-400 transition-all duration-150 active:scale-95 hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400"
                 >
                   <Trash2 size={14} />
                   Eliminar
@@ -440,7 +448,7 @@ export default function PostDetail() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+          className="flex touch-manipulation select-none items-center gap-1.5 text-sm font-medium text-slate-700 transition-all duration-150 active:scale-95 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100"
         >
           <ArrowLeft size={17} />
           Volver
@@ -490,7 +498,7 @@ export default function PostDetail() {
               <button
                 type="button"
                 onClick={() => setConfirmDeletePost(true)}
-                className="rounded-full p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                className="touch-manipulation select-none rounded-full p-2 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                 aria-label="Eliminar publicación"
               >
                 <Trash2 size={16} />
@@ -501,7 +509,7 @@ export default function PostDetail() {
 
         {/* Confirmación rápida de borrado de post */}
         {canDeletePost && confirmDeletePost && (
-          <div className="mt-3 flex items-center justify-between rounded-xl bg-red-50 px-3 py-2 text-xs dark:bg-red-950/50">
+          <div className="mt-3 flex animate-micro-fade-up items-center justify-between rounded-xl bg-red-50 px-3 py-2 text-xs dark:bg-red-950/50">
             <span className="font-medium text-red-700 dark:text-red-300">
               {isPostOwner ? '¿Eliminar esta publicación?' : '¿Eliminar esta publicación como admin?'}
             </span>
@@ -553,7 +561,7 @@ export default function PostDetail() {
                   href={post.image_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
                 >
                   <span>Ver PDF</span>
                   <ExternalLink size={14} />
@@ -575,13 +583,18 @@ export default function PostDetail() {
           <button
             type="button"
             onClick={handleLike}
-            className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors ${
+            className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-all duration-150 active:scale-95 ${
               isLiked
                 ? 'font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
                 : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
             }`}
           >
-            <Heart size={19} fill={isLiked ? 'currentColor' : 'none'} />
+            <Heart
+              key={isLiked ? 'post-liked' : 'post-unliked'}
+              size={19}
+              fill={isLiked ? 'currentColor' : 'none'}
+              className={isLiked ? 'animate-micro-pop' : ''}
+            />
             <span>
               {likesCount} {likesCount === 1 ? 'like' : 'likes'}
             </span>
@@ -626,7 +639,7 @@ export default function PostDetail() {
       {/* Input para nuevo comentario o respuesta - sin <form> para evitar sugerencias de contraseña en Android/Gboard */}
       <div className="fixed bottom-16 left-0 right-0 z-40 border-t border-slate-200/80 bg-white/95 px-4 py-2.5 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/95 lg:static lg:border-t lg:bg-white lg:px-5 dark:lg:bg-[#101010]">
         {replyingTo && (
-          <div className="mx-auto mb-2 flex max-w-lg items-center justify-between rounded-xl bg-slate-100 px-3 py-1.5 text-xs text-slate-600 dark:bg-zinc-900 dark:text-zinc-300 lg:max-w-none">
+          <div className="mx-auto mb-2 flex max-w-lg animate-micro-fade-up items-center justify-between rounded-xl bg-slate-100 px-3 py-1.5 text-xs text-slate-600 dark:bg-zinc-900 dark:text-zinc-300 lg:max-w-none">
             <span className="flex min-w-0 items-center gap-1.5 truncate">
               <CornerDownRight size={15} className="shrink-0 text-blue-600 dark:text-blue-400" />
               <span className="truncate">
@@ -672,7 +685,7 @@ export default function PostDetail() {
             type="button"
             onClick={handleSendComment}
             disabled={!newComment.trim() || sending}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-white transition-colors hover:bg-blue-900 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="flex h-10 w-10 shrink-0 touch-manipulation select-none items-center justify-center rounded-full bg-[#0B2545] text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
             aria-label="Enviar comentario"
           >
             <Send size={18} />

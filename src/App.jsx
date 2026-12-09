@@ -1,8 +1,8 @@
 /**
- * App.jsx
- * Componente raíz de la aplicación.
- * Gestiona el layout responsive (Mobile-First en móvil y 3 columnas en escritorio),
- * rutas y estado compartido de filtros/búsqueda/creación.
+- App.jsx
+- Componente raíz de la aplicación.
+- Gestiona el layout responsive (Mobile-First en móvil y 3 columnas en escritorio),
+- rutas y estado compartido de filtros/búsqueda/creación.
  */
 import { useState, useRef, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
@@ -29,6 +29,8 @@ function AuthLayout({
   selectedCategory,
   onCategoryChange,
 }) {
+  const location = useLocation();
+
   return (
     <div className="min-h-screen bg-white text-slate-900 dark:bg-[#0A0A0A] dark:text-zinc-100 lg:bg-slate-50/50 dark:lg:bg-[#0A0A0A]">
       {/* Encabezado móvil */}
@@ -39,7 +41,9 @@ function AuthLayout({
         <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
 
         <main className="mx-auto w-full max-w-lg bg-white pb-20 pt-[4.5rem] dark:bg-[#101010] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200/80 lg:py-0 dark:lg:border-zinc-800/80">
-          {children}
+          <div key={location.pathname} className="animate-micro-fade-up">
+            {children}
+          </div>
         </main>
 
         <RightPanel
@@ -62,8 +66,11 @@ function ProtectedRoute({ children, ...layoutProps }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white dark:bg-[#0A0A0A]">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-900 border-t-transparent dark:border-blue-500 dark:border-t-transparent" />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white dark:bg-[#0A0A0A]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-900 border-t-transparent dark:border-blue-500 dark:border-t-transparent" />
+        <span className="animate-pulse text-xs font-medium tracking-wide text-slate-500 dark:text-zinc-400">
+          UnefaPlace
+        </span>
       </div>
     );
   }
