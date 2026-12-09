@@ -78,17 +78,17 @@ export default function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/75 text-slate-900 backdrop-blur-lg dark:border-zinc-800/80 dark:bg-[#0A0A0A]/75 dark:text-zinc-100 lg:hidden">
       <div className="mx-auto flex max-w-lg items-center justify-between px-4 pt-[env(safe-area-inset-top)]">
-        <div className="flex h-14 w-full items-center justify-between">
+        <div className="flex h-14 w-full min-w-0 items-center justify-between gap-2">
           {/* Logo oficial + nombre */}
           <Link
             to="/"
-            className="flex touch-manipulation select-none items-center transition-transform duration-150 active:scale-95"
+            className="flex min-w-0 shrink-0 touch-manipulation select-none items-center transition-transform duration-150 active:scale-95"
           >
             <AppLogo variant="full" theme={isDark ? 'dark' : 'light'} size={28} />
           </Link>
 
           {/* Acciones: Tema + Notificaciones + Cerrar sesión */}
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={toggleTheme}

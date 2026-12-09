@@ -1,5 +1,7 @@
 # GEMINI.md — Contexto y Reglas de Arquitectura de UnefaPlace
 
+# GEMINI.md — Contexto y Reglas de Arquitectura de UnefaPlace
+
 ## 1. Descripción del Proyecto
 - **Nombre:** UnefaPlace (`https://unefaplace.pages.dev`)
 - **Propósito:** Red social y marketplace mobile-first (PWA) para estudiantes de la UNEFA (en preparación para beta cerrada de 30 estudiantes).
@@ -44,8 +46,10 @@
 - **Limpieza al cerrar sesión:** Cuando `user` pasa a `null`, cerrar `CreatePostModal`, limpiar `newPost`, resetear `category` a `'Todos'` y limpiar `searchInput`.
 - **Modal protegido:** Renderizar `<CreatePostModal />` únicamente cuando `user` exista (`{user && <CreatePostModal ... />}`).
 - **Espaciado superior:** Mantener `pt-[4.5rem]` en `<main>` dentro de `AuthLayout` para compatibilidad consistente entre versiones de Tailwind con el `Navbar` móvil fijo.
+- **Contenedores `fixed` y transiciones de ruta:** Mantener `.animate-micro-fade` (solo `opacity`, sin `transform`) en el wrapper de ruta de `App.jsx` para que elementos con `position: fixed` (como la barra de comentarios de `PostDetail.jsx` en móvil) se anclen al *viewport* y no a un contenedor con `transform`.
 - **Avatares con fallback (`src/components/Avatar.jsx`):** Usar siempre el componente reutilizable `<Avatar />` (con fallback automático a iniciales si `avatar_url` es nulo o falla al cargar) en tarjetas (`PostCard.jsx`), detalle (`PostDetail.jsx`) y perfil (`Profile.jsx`), evitando etiquetas `<img>` directas sin manejo de error.
-- **Estética plana, escala táctil y micro-interacciones:** Mantener el diseño plano tipo hilo/editorial (sin burbujas en comentarios) en `PostCard.jsx` y `PostDetail.jsx`, conservar tamaños de íconos legibles en móvil (`>= 14px–16px` en acciones secundarias y `18px–20px` en acciones principales) con `touch-manipulation select-none`, y usar utilidades cortas (`animate-micro-pop` de `200ms`, `animate-micro-fade-up` de `180ms` y `active:scale-*`) definidas en `src/index.css` respetando `@media (prefers-reduced-motion: reduce)` sin interferir con candados `useRef` ni suscripciones Realtime.
+- **Identidad visual (`src/components/AppLogo.jsx` y `public/`):** Mantener el monograma `UP` limpio y espaciado en `AppLogo.jsx` (con soporte para `icon` / `full`, `light` / `dark` y `size`), y alinear los íconos de `public/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `pwa-192x192.png`, `pwa-512x512.png`) cuando se actualice el branding de la PWA.
+- **Estética plana, escala táctil y micro-interacciones:** Mantener el diseño plano tipo hilo/editorial (sin burbujas en comentarios) en `PostCard.jsx` y `PostDetail.jsx`, conservar tamaños de íconos legibles en móvil (`>= 14px–16px` en acciones secundarias y `18px–20px` en acciones principales) con `touch-manipulation select-none`, y usar utilidades cortas (`animate-micro-pop` de `200ms`, `animate-micro-fade-up` de `180ms`, `animate-micro-fade` de `160ms` y `active:scale-*`) definidas en `src/index.css` respetando `@media (prefers-reduced-motion: reduce)` sin interferir con candados `useRef` ni suscripciones Realtime.
 
 ---
 
@@ -65,10 +69,10 @@
 - **Concurrencia y notificaciones:** `PostCard.jsx` y `PostDetail.jsx` usan candados con `useRef` (`likeInFlightRef`, `saveInFlightRef`, `postLikeInFlightRef`, `commentLikeInFlightRef`, `lastLikeTimeRef`) junto con `touch-manipulation select-none` para frenar clics rápidos/rebotes táctiles y evitar pisados de estado; `toggleLike`, `toggleCommentLike` y `toggleSavePost` tratan `23505` de forma idempotente; las notificaciones en `notificationService.js` toman `actor_id` de sesión, filtran por `user_id` autenticado, acotan límites y aíslan fallos en `try/catch` sin romper likes ni comentarios.
 - **Hilos de comentarios y moderación (`PostDetail.jsx`):** Comentarios en estilo plano agrupados en hilos de 1 nivel (`parent_id`), respuestas apuntando siempre al comentario raíz, suscripción Realtime (`INSERT`/`DELETE`), reacciones por comentario y eliminación habilitada tanto para el autor como para administradores (`canDeleteComment = Boolean(isCommentOwner || user?.is_admin)`).
 
-### Micro-interacciones y feedback visual (Ronda de UX)
-- **Utilidades CSS (`src/index.css`):** Clases `.animate-micro-pop` (`200ms`) y `.animate-micro-fade-up` (`180ms`) con respaldo en `@media (prefers-reduced-motion: reduce)` y `touch-manipulation select-none` en controles interactivos.
-- **Navegación y transiciones (`App.jsx`, `Navbar.jsx`, `BottomNav.jsx`, `Sidebar.jsx`):** Transición suave por ruta en `AuthLayout`, feedback táctil en botones/enlaces, pulso en cambio de tema, activación de pestañas y contador de notificaciones sin alterar la lógica de sesión ni las suscripciones Realtime.
-- **Feed, detalle y creación (`Home.jsx`, `PostCard.jsx`, `PostDetail.jsx`, `CreatePostModal.jsx`):** Pulso al activar likes/guardados en posts y comentarios, entrada suave de comentarios, paneles y tarjetas nuevas, y respuesta táctil sin tocar los candados de concurrencia, Optimistic UI ni validaciones de adjuntos.
+### Micro-interacciones, layout y branding (Ronda de UX)
+- **Utilidades CSS (`src/index.css`):** Clases `.animate-micro-pop` (`200ms`), `.animate-micro-fade-up` (`180ms`) y `.animate-micro-fade` (`160ms`, sin `transform`) con respaldo en `@media (prefers-reduced-motion: reduce)` y `touch-manipulation select-none` en controles interactivos.
+- **Navegación y transiciones (`App.jsx`, `Navbar.jsx`, `BottomNav.jsx`, `Sidebar.jsx`):** Transición suave por opacidad en el wrapper de ruta (`AuthLayout`) para no romper `position: fixed` de la barra de comentarios de `PostDetail.jsx` respecto a `BottomNav`, feedback táctil en botones/enlaces, pulso en cambio de tema, activación de pestañas y contador de notificaciones sin alterar la lógica de sesión ni las suscripciones Realtime.
+- **Feed, detalle, creación y logo (`Home.jsx`, `PostCard.jsx`, `PostDetail.jsx`, `CreatePostModal.jsx`, `AppLogo.jsx`):** Pulso al activar likes/guardados en posts y comentarios, entrada suave de comentarios y paneles, respuesta táctil sin tocar candados `useRef` ni Optimistic UI, y monograma `UP` aireado con tipografía espaciada y soporte claro/oscuro en `AppLogo.jsx` (dejando pendiente alinear los íconos de `public/` cuando se cierre el trazo final).
 
 ### Base de datos y Storage (Supabase)
 - **Integridad:** Restricciones `UNIQUE` en `likes`, `saved_posts` y `comment_likes (comment_id, user_id)` para prevenir duplicados por concurrencia; trigger de validación de 1 nivel en `comments.parent_id`.
@@ -77,5 +81,5 @@
 - **Storage (`avatars` y `post-images`):** Reglas en `storage.objects` restringidas a `authenticated` con aislamiento por carpeta `(storage.foldername(name))[1] = auth.uid()::text` en `INSERT`, `UPDATE` y `DELETE` (además de `auth.uid() = owner` en `UPDATE`/`DELETE`).
 
 ### Criterios de trabajo y cierre
-- Aplicar y verificar cambios archivo por archivo, probar build de producción (`npm run build`) y validar en local (`npm run dev`) antes de hacer `push` a `main` / despliegue en Cloudflare Pages (recordando limpiar caché/PWA en móvil tras cambios de layout/CSS).
+- Aplicar y verificar cambios archivo por archivo, probar build de producción (`npm run build`) y validar en local (`npm run dev`, limpiando caché o *service worker* del navegador/PWA si se ven versiones anteriores) antes de hacer `push` a `main` / despliegue en Cloudflare Pages.
 - Mantener la consola limpia en producción (logs de depuración condicionados a `import.meta.env.DEV`) y completar pruebas de flujos clave (posts con imagen/PDF, hilos y likes en comentarios, notificaciones cruzadas, moderación de admin, sesión y build) antes de abrir la beta a los 30 compañeros.
