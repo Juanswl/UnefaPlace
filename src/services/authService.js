@@ -5,7 +5,7 @@
  */
 import supabase from '../lib/supabaseClient';
 
-const PUBLIC_PROFILE_FIELDS = 'id, full_name, username, career, semester, avatar_url, bio';
+export const PUBLIC_PROFILE_FIELDS = 'id, full_name, username, career, semester, avatar_url, bio';
 const ALLOWED_PROFILE_UPDATES = ['full_name', 'career', 'semester', 'bio', 'avatar_url'];
 
 /**

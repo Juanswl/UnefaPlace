@@ -4,7 +4,7 @@
  * Muestra cabecera, bio, estadísticas (publicaciones y likes recibidos),
  * botón de Editar Perfil si pertenece al usuario logueado, sus publicaciones y sus guardados.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   Clock,
   MessageSquare,
+  MessageCircle,
   Bookmark,
   LayoutGrid,
   Sun,
@@ -25,6 +26,7 @@ import { useTheme } from '../context/ThemeContext';
 import { usePresence } from '../context/PresenceContext';
 import { getProfileByUsername } from '../services/authService';
 import { getPostsByUser, getSavedPostsByUser } from '../services/postService';
+import { getOrCreateConversation } from '../services/dmService';
 import { formatSemester, formatWhatsAppUrl } from '../lib/constants';
 import PostCard from '../components/PostCard';
 import PostSkeleton from '../components/PostSkeleton';
@@ -46,12 +48,16 @@ export default function Profile() {
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [startingDm, setStartingDm] = useState(false);
+  const [dmError, setDmError] = useState('');
+  const startingDmRef = useRef(false);
 
   const isOwnProfile = !username || (user && username === user.username);
 
-  // Resetear pestaña al cambiar de perfil
+  // Resetear pestaña y error de DM al cambiar de perfil
   useEffect(() => {
     setActiveTab('posts');
+    setDmError('');
   }, [username]);
 
   // Cargar datos del perfil (propio o ajeno)
@@ -167,6 +173,26 @@ export default function Profile() {
     );
   };
 
+  /** Abrir o crear conversación directa con este usuario */
+  const handleSendMessage = async () => {
+    if (!user || !profile?.id || profile.id === user.id || startingDmRef.current) return;
+    startingDmRef.current = true;
+    setStartingDm(true);
+    setDmError('');
+    try {
+      const conversation = await getOrCreateConversation(profile.id);
+      navigate(`/messages/${conversation.id}`);
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.error('Error abriendo conversación:', err);
+      }
+      setDmError(err?.message || 'No se pudo abrir el chat. Intenta de nuevo.');
+    } finally {
+      startingDmRef.current = false;
+      setStartingDm(false);
+    }
+  };
+
   if (loadingProfile) {
     return (
       <div>
@@ -255,7 +281,7 @@ export default function Profile() {
             </div>
           </div>
 
-          {isOwnProfile && (
+          {isOwnProfile ? (
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
@@ -274,8 +300,27 @@ export default function Profile() {
                 Editar Perfil
               </button>
             </div>
+          ) : (
+            user &&
+            profile.id !== user.id && (
+              <button
+                type="button"
+                onClick={handleSendMessage}
+                disabled={startingDm}
+                className="flex shrink-0 touch-manipulation select-none items-center gap-1.5 rounded-full bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+              >
+                <MessageCircle size={15} />
+                <span>{startingDm ? 'Abriendo...' : 'Enviar mensaje'}</span>
+              </button>
+            )
           )}
         </div>
+
+        {dmError && (
+          <p className="mt-2.5 animate-micro-fade-up rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            {dmError}
+          </p>
+        )}
 
         {/* Biografía */}
         {profile.bio && (

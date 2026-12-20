@@ -15,6 +15,7 @@ import {
   ExternalLink,
   CornerDownRight,
   X,
+  MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePresence } from '../context/PresenceContext';
@@ -29,6 +30,7 @@ import {
   deleteComment,
   toggleCommentLike,
 } from '../services/postService';
+import { getOrCreateConversation } from '../services/dmService';
 import { categoriaBadge, formatSemester, formatRelativeTime } from '../lib/constants';
 import { isPdfUrl, extractPdfName } from '../utils/fileOptimizer';
 import PostSkeleton from '../components/PostSkeleton';
@@ -52,13 +54,17 @@ export default function PostDetail() {
   const [confirmDeletePost, setConfirmDeletePost] = useState(false);
   const [deletingPost, setDeletingPost] = useState(false);
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState(null);
+  const [startingDm, setStartingDm] = useState(false);
+  const [dmError, setDmError] = useState('');
 
   const commentInputRef = useRef(null);
   const postLikeInFlightRef = useRef(false);
   const commentLikeInFlightRef = useRef(new Set());
+  const startingDmRef = useRef(false);
 
   /** Cargar el post y sus comentarios */
   useEffect(() => {
+    setDmError('');
     const fetchData = async () => {
       setLoading(true);
       try {
@@ -244,6 +250,26 @@ export default function PostDetail() {
     requestAnimationFrame(() => {
       commentInputRef.current?.focus();
     });
+  };
+
+  /** Abrir o crear conversación directa con el autor del post */
+  const handleMessageAuthor = async () => {
+    if (!user || !post?.user_id || post.user_id === user.id || startingDmRef.current) return;
+    startingDmRef.current = true;
+    setStartingDm(true);
+    setDmError('');
+    try {
+      const conversation = await getOrCreateConversation(post.user_id);
+      navigate(`/messages/${conversation.id}`);
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.error('Error abriendo conversación desde publicación:', err);
+      }
+      setDmError(err?.message || 'No se pudo abrir el chat. Intenta de nuevo.');
+    } finally {
+      startingDmRef.current = false;
+      setStartingDm(false);
+    }
   };
 
   /** Eliminar el post actual */
@@ -578,8 +604,8 @@ export default function PostDetail() {
           </div>
         )}
 
-        {/* Like */}
-        <div className="mt-3 flex items-center gap-4">
+        {/* Like y Mensaje directo */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleLike}
@@ -599,7 +625,29 @@ export default function PostDetail() {
               {likesCount} {likesCount === 1 ? 'like' : 'likes'}
             </span>
           </button>
+
+          {user && !isPostOwner && post.user_id && (
+            <button
+              type="button"
+              onClick={handleMessageAuthor}
+              disabled={startingDm}
+              className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 disabled:opacity-50 ${
+                post.category === 'Mercado'
+                  ? 'bg-[#0B2545] text-white hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <MessageCircle size={15} />
+              <span>{startingDm ? 'Abriendo...' : 'Enviar mensaje'}</span>
+            </button>
+          )}
         </div>
+
+        {dmError && (
+          <p className="mt-2 animate-micro-fade-up rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            {dmError}
+          </p>
+        )}
       </article>
 
       {/* Sección de comentarios planos con hilos de 1 nivel */}

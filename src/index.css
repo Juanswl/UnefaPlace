@@ -2,6 +2,54 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  .dark input,
+  .dark textarea,
+  .dark select {
+    background-color: #18181b;
+    color: #f4f4f5;
+    border-color: #3f3f46;
+    caret-color: #f4f4f5;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: #a1a1aa;
+    opacity: 1;
+  }
+
+  .dark select option {
+    background-color: #18181b;
+    color: #f4f4f5;
+  }
+
+  /* Evita fondo blanco/amarillo de autofill en Chrome/Edge en tema oscuro */
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus,
+  .dark input:-webkit-autofill:active,
+  .dark textarea:-webkit-autofill,
+  .dark textarea:-webkit-autofill:hover,
+  .dark textarea:-webkit-autofill:focus,
+  .dark select:-webkit-autofill,
+  .dark select:-webkit-autofill:hover,
+  .dark select:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f4f4f5 !important;
+    -webkit-box-shadow: 0 0 0px 1000px #27272a inset !important;
+    box-shadow: 0 0 0px 1000px #27272a inset !important;
+    caret-color: #f4f4f5;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
 /* Ocultar scrollbar en filtros horizontales */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -65,11 +113,28 @@ animate-micro-fade {
       animation: micro-fade 160ms ease-out both;
 }
 
+@keyframes dm-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dm-message-in {
+  animation: dm-message-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
 /* Respeto a preferencias de movimiento reducido del sistema */
 @media (prefers-reduced-motion: reduce) {
   .animate-micro-pop,
   .animate-micro-fade-up,
-  .animate-micro-fade {
+  .animate-micro-fade,
+  .animate-dm-message-in {
     animation: none !important;
   }
 }

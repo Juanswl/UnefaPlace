@@ -3,13 +3,28 @@
 - Barra lateral izquierda fija para pantallas de escritorio (lg:flex).
 - Contiene AppLogo, navegación principal, botón de publicar y tarjeta de usuario.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Compass, Bell, User, PlusCircle, LogOut, Sun, Moon } from 'lucide-react';
+import {
+  Home,
+  Compass,
+  Bell,
+  MessageCircle,
+  User,
+  PlusCircle,
+  LogOut,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import supabase from '../lib/supabaseClient';
 import { getUnreadNotificationsCount } from '../services/notificationService';
+import {
+  getTotalUnreadCount,
+  subscribeToInbox,
+  DM_UPDATED_EVENT,
+} from '../services/dmService';
 import AppLogo from './AppLogo';
 
 export default function Sidebar({ onCreatePost, onExplore }) {
@@ -18,6 +33,8 @@ export default function Sidebar({ onCreatePost, onExplore }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadDmCount, setUnreadDmCount] = useState(0);
+  const dmRefreshTimerRef = useRef(null);
 
   const fetchUnread = useCallback(async () => {
     if (!user) return;
@@ -31,15 +48,51 @@ export default function Sidebar({ onCreatePost, onExplore }) {
     }
   }, [user]);
 
+  const fetchUnreadDms = useCallback(async () => {
+    if (!user?.id) {
+      setUnreadDmCount(0);
+      return;
+    }
+    try {
+      const count = await getTotalUnreadCount();
+      setUnreadDmCount(count);
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.error('Error consultando mensajes no leídos:', err);
+      }
+    }
+  }, [user?.id]);
+
   useEffect(() => {
     fetchUnread();
-  }, [fetchUnread, location.pathname]);
+    fetchUnreadDms();
+  }, [fetchUnread, fetchUnreadDms, location.pathname]);
 
   useEffect(() => {
     const handler = () => fetchUnread();
     window.addEventListener('notifications-updated', handler);
     return () => window.removeEventListener('notifications-updated', handler);
   }, [fetchUnread]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const scheduleRefresh = () => {
+      if (dmRefreshTimerRef.current) clearTimeout(dmRefreshTimerRef.current);
+      dmRefreshTimerRef.current = setTimeout(() => {
+        fetchUnreadDms();
+      }, 200);
+    };
+
+    const unsubscribe = subscribeToInbox(user.id, scheduleRefresh);
+    window.addEventListener(DM_UPDATED_EVENT, scheduleRefresh);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener(DM_UPDATED_EVENT, scheduleRefresh);
+      if (dmRefreshTimerRef.current) clearTimeout(dmRefreshTimerRef.current);
+    };
+  }, [user?.id, fetchUnreadDms]);
 
   // Suscripción en tiempo real a nuevas notificaciones
   useEffect(() => {
@@ -91,6 +144,7 @@ export default function Sidebar({ onCreatePost, onExplore }) {
     }`;
 
   const isHomeActive = location.pathname === '/';
+  const isMessagesActive = location.pathname.startsWith('/messages');
   const isNotificationsActive = location.pathname === '/notifications';
   const isProfileActive =
     location.pathname === '/profile' ||
@@ -139,6 +193,32 @@ export default function Sidebar({ onCreatePost, onExplore }) {
             <Compass size={21} strokeWidth={1.9} />
             <span>Explorar</span>
           </button>
+
+          <Link
+            to="/messages"
+            className={navLinkClass(isMessagesActive)}
+          >
+            <div className="relative">
+              <MessageCircle
+                key={isMessagesActive ? 'sb-dm-active' : 'sb-dm-inactive'}
+                size={21}
+                strokeWidth={isMessagesActive ? 2.4 : 1.9}
+                className={isMessagesActive ? 'animate-micro-pop' : ''}
+              />
+              {unreadDmCount > 0 && (
+                <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]" />
+              )}
+            </div>
+            <span>Mensajes</span>
+            {unreadDmCount > 0 && (
+              <span
+                key={unreadDmCount}
+                className="ml-auto animate-micro-pop rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white"
+              >
+                {unreadDmCount > 99 ? '99+' : unreadDmCount}
+              </span>
+            )}
+          </Link>
 
           <Link
             to="/notifications"

@@ -18,6 +18,8 @@ import Register from './pages/Register';
 import Profile from './pages/Profile';
 import PostDetail from './pages/PostDetail';
 import Notifications from './pages/Notifications';
+import Messages from './pages/Messages';
+import ChatView from './pages/ChatView';
 
 /** Wrapper de layout responsive para páginas autenticadas */
 function AuthLayout({
@@ -229,6 +231,22 @@ export default function App() {
           element={
             <ProtectedRoute {...layoutProps}>
               <Notifications />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/messages"
+          element={
+            <ProtectedRoute {...layoutProps}>
+              <Messages />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/messages/:conversationId"
+          element={
+            <ProtectedRoute {...layoutProps}>
+              <ChatView />
             </ProtectedRoute>
           }
         />
