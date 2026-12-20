@@ -32,18 +32,36 @@ function AuthLayout({
   onCategoryChange,
 }) {
   const location = useLocation();
+  const isChatRoute = /^\/messages\/[^/]+$/.test(location.pathname);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 dark:bg-[#0A0A0A] dark:text-zinc-100 lg:bg-slate-50/50 dark:lg:bg-[#0A0A0A]">
-      {/* Encabezado móvil */}
-      <Navbar />
+    <div
+      className={`bg-white text-slate-900 dark:bg-[#0A0A0A] dark:text-zinc-100 lg:bg-slate-50/50 dark:lg:bg-[#0A0A0A] ${
+        isChatRoute ? 'h-dvh overflow-hidden' : 'min-h-screen'
+      }`}
+    >
+      {/* Encabezado móvil (oculto en chat activo para evitar doble cabecera) */}
+      {!isChatRoute && <Navbar />}
 
       {/* Contenedor principal: móvil columna única, escritorio 3 columnas */}
-      <div className="mx-auto flex min-h-screen max-w-7xl justify-center">
+      <div
+        className={`mx-auto flex max-w-7xl justify-center ${
+          isChatRoute ? 'h-dvh overflow-hidden' : 'min-h-screen'
+        }`}
+      >
         <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
 
-        <main className="mx-auto w-full max-w-lg bg-white pb-20 pt-[4.5rem] dark:bg-[#101010] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200/80 lg:py-0 dark:lg:border-zinc-800/80">
-          <div key={location.pathname} className="animate-micro-fade">
+        <main
+          className={`mx-auto w-full max-w-lg bg-white dark:bg-[#101010] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200/80 dark:lg:border-zinc-800/80 ${
+            isChatRoute
+              ? 'h-dvh overflow-hidden p-0'
+              : 'pb-20 pt-[4.5rem] lg:py-0'
+          }`}
+        >
+          <div
+            key={location.pathname}
+            className={`animate-micro-fade ${isChatRoute ? 'h-full' : ''}`}
+          >
             {children}
           </div>
         </main>
@@ -56,8 +74,8 @@ function AuthLayout({
         />
       </div>
 
-      {/* Navegación inferior móvil */}
-      <BottomNav onCreatePost={onCreatePost} />
+      {/* Navegación inferior móvil (oculta en /messages/:conversationId para no competir con el teclado) */}
+      {!isChatRoute && <BottomNav onCreatePost={onCreatePost} />}
     </div>
   );
 }

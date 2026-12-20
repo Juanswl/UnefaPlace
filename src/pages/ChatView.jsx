@@ -1,8 +1,9 @@
 /**
  * ChatView.jsx
  * Vista de conversación activa de Mensajes Directos (/messages/:conversationId).
- * Estética plana mobile-first con Realtime, auto-scroll, lectura automática,
- * candado de concurrencia al enviar y validación de 1 a 1000 caracteres.
+ * Layout mobile-first `h-dvh` con ajuste seguro por `visualViewport` para teclado virtual,
+ * estilo compacto tipo Telegram (claro/oscuro), agrupación de mensajes, Realtime,
+ * lectura automática y candado de concurrencia al enviar.
  */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -28,7 +29,7 @@ import {
 import { formatSemester } from '../lib/constants';
 import Avatar from '../components/Avatar';
 
-/** Formatea la hora corta del mensaje (ej. 14:35) */
+/** Formatea la hora corta del mensaje (ej. 12:45 p. m.) */
 function formatMessageTime(dateStr) {
   if (!dateStr) return '';
   const date = new Date(dateStr);
@@ -39,7 +40,7 @@ function formatMessageTime(dateStr) {
   });
 }
 
-/** Clave de día calendario YYYY-MM-DD para separadores de fecha */
+/** Clave de día calendario YYYY-M-D para separadores de fecha */
 function getDayKey(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
@@ -68,6 +69,20 @@ function formatDayDivider(dateStr) {
   });
 }
 
+/** Radio asimétrico sutil tipo Telegram según posición dentro de un grupo consecutivo */
+function getBubbleRadiusClass(isOwn, isGroupStart, isGroupEnd) {
+  if (isOwn) {
+    if (isGroupStart && isGroupEnd) return 'rounded-2xl rounded-br-[5px]';
+    if (isGroupStart) return 'rounded-2xl rounded-br-md';
+    if (isGroupEnd) return 'rounded-2xl rounded-tr-md rounded-br-[5px]';
+    return 'rounded-2xl rounded-r-md';
+  }
+  if (isGroupStart && isGroupEnd) return 'rounded-2xl rounded-bl-[5px]';
+  if (isGroupStart) return 'rounded-2xl rounded-bl-md';
+  if (isGroupEnd) return 'rounded-2xl rounded-tl-md rounded-bl-[5px]';
+  return 'rounded-2xl rounded-l-md';
+}
+
 export default function ChatView() {
   const { conversationId } = useParams();
   const { user } = useAuth();
@@ -80,16 +95,63 @@ export default function ChatView() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [keyboardOffset, setKeyboardOffset] = useState(0);
 
   const sendingRef = useRef(false);
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const inputRef = useRef(null);
   const initialScrollDoneRef = useRef(false);
   const freshMessageIdsRef = useRef(new Set());
+  const prevKeyboardOffsetRef = useRef(0);
 
+  /** Scroll contenido estrictamente dentro de la lista de mensajes (sin desplazar el viewport) */
   const scrollToBottom = useCallback((behavior = 'smooth') => {
-    messagesEndRef.current?.scrollIntoView({ behavior, block: 'end' });
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior,
+    });
   }, []);
+
+  // Ajuste seguro del offset inferior con window.visualViewport cuando se abre el teclado virtual
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+
+    const vv = window.visualViewport;
+    let rafId = null;
+
+    const syncViewport = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const rawOffset = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+        const nextOffset = rawOffset > 24 ? rawOffset : 0;
+
+        if (nextOffset > 0 && vv.offsetTop > 0) {
+          window.scrollTo(0, 0);
+        }
+
+        const wasClosed = prevKeyboardOffsetRef.current === 0;
+        const grew = nextOffset > prevKeyboardOffsetRef.current;
+        prevKeyboardOffsetRef.current = nextOffset;
+        setKeyboardOffset(nextOffset);
+
+        if ((wasClosed && nextOffset > 0) || grew) {
+          requestAnimationFrame(() => scrollToBottom('auto'));
+        }
+      });
+    };
+
+    syncViewport();
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      vv.removeEventListener('resize', syncViewport);
+      vv.removeEventListener('scroll', syncViewport);
+    };
+  }, [scrollToBottom]);
 
   // Cargar cabecera de conversación, mensajes iniciales y marcar como leídos
   useEffect(() => {
@@ -185,7 +247,7 @@ export default function ChatView() {
     };
   }, [conversationId, user?.id]);
 
-  // Ajustar altura del textarea automáticamente hasta ~4 líneas
+  // Ajustar altura del textarea automáticamente hasta ~4 líneas (112px)
   const handleDraftChange = (e) => {
     setDraft(e.target.value);
     if (error) setError('');
@@ -231,19 +293,19 @@ export default function ChatView() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[calc(100vh-9.5rem)] flex-col lg:min-h-screen">
-        <div className="flex animate-pulse items-center gap-3 border-b border-slate-200/80 px-4 py-3 dark:border-zinc-800/80 sm:px-5">
-          <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-zinc-800" />
+      <div className="flex h-dvh flex-col overflow-hidden bg-white dark:bg-[#101010]">
+        <div className="flex shrink-0 animate-pulse items-center gap-2.5 border-b border-slate-200/90 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] dark:border-zinc-800/90 lg:pt-2 sm:px-4">
+          <div className="h-9 w-9 rounded-full bg-slate-200 dark:bg-zinc-800" />
           <div className="h-9 w-9 rounded-full bg-slate-200 dark:bg-zinc-800" />
           <div className="space-y-1.5">
             <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-zinc-800" />
             <div className="h-2.5 w-20 rounded bg-slate-100 dark:bg-zinc-800/60" />
           </div>
         </div>
-        <div className="flex-1 space-y-3 px-4 py-5 sm:px-5">
-          <div className="h-10 w-2/3 animate-pulse rounded-2xl bg-slate-100 dark:bg-zinc-900" />
-          <div className="ml-auto h-10 w-1/2 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-zinc-800" />
-          <div className="h-12 w-3/5 animate-pulse rounded-2xl bg-slate-100 dark:bg-zinc-900" />
+        <div className="flex-1 min-h-0 space-y-2.5 overflow-y-auto bg-slate-100/80 px-3.5 py-4 dark:bg-[#0B0B0D] sm:px-4">
+          <div className="h-9 w-3/5 animate-pulse rounded-2xl bg-white dark:bg-zinc-800/80" />
+          <div className="ml-auto h-9 w-1/2 animate-pulse rounded-2xl bg-slate-200/90 dark:bg-zinc-800" />
+          <div className="h-11 w-2/3 animate-pulse rounded-2xl bg-white dark:bg-zinc-800/80" />
         </div>
       </div>
     );
@@ -251,8 +313,8 @@ export default function ChatView() {
 
   if (!conversation) {
     return (
-      <div className="px-4 py-16 text-center sm:px-5">
-        <MessageCircle size={32} className="mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
+      <div className="flex h-dvh flex-col items-center justify-center overflow-hidden bg-white px-4 text-center dark:bg-[#101010] sm:px-5">
+        <MessageCircle size={32} className="mb-2 text-slate-300 dark:text-zinc-600" />
         <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
           {error || 'Conversación no encontrada'}
         </p>
@@ -274,13 +336,16 @@ export default function ChatView() {
   const isOverLimit = trimmedLength > MAX_MESSAGE_LENGTH;
 
   return (
-    <div className="flex min-h-[calc(100vh-9.5rem)] flex-col bg-white dark:bg-[#101010] lg:min-h-screen">
-      {/* Cabecera fija del chat */}
-      <div className="sticky top-14 z-30 flex items-center gap-2.5 border-b border-slate-200/80 bg-white/95 px-3 py-2.5 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#101010]/95 lg:top-0 sm:px-4">
+    <div
+      className="flex h-dvh flex-col overflow-hidden bg-white dark:bg-[#101010]"
+      style={keyboardOffset > 0 ? { paddingBottom: `${keyboardOffset}px` } : undefined}
+    >
+      {/* Cabecera compacta tipo Telegram */}
+      <header className="flex shrink-0 items-center gap-2 border-b border-slate-200/90 bg-white px-2.5 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] dark:border-zinc-800/90 dark:bg-[#101010] lg:px-4 lg:pt-2">
         <button
           type="button"
           onClick={() => navigate('/messages')}
-          className="flex h-9 w-9 shrink-0 touch-manipulation select-none items-center justify-center rounded-full text-slate-600 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className="flex h-9 w-9 shrink-0 touch-manipulation select-none items-center justify-center rounded-full text-slate-700 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           aria-label="Volver a mensajes"
         >
           <ArrowLeft size={19} />
@@ -288,7 +353,7 @@ export default function ChatView() {
 
         <Link
           to={profileUrl}
-          className="flex min-w-0 flex-1 touch-manipulation select-none items-center gap-2.5 rounded-xl py-0.5 transition-opacity active:opacity-80"
+          className="flex min-w-0 flex-1 touch-manipulation select-none items-center gap-2.5 rounded-xl py-0.5 pr-1 transition-opacity active:opacity-80"
         >
           <div className="relative shrink-0">
             <Avatar
@@ -305,10 +370,10 @@ export default function ChatView() {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-slate-900 dark:text-zinc-100">
+            <p className="truncate text-sm font-semibold leading-tight text-slate-900 dark:text-zinc-100">
               {otherUser?.full_name || 'Estudiante UNEFA'}
             </p>
-            <p className="truncate text-[11px] text-slate-500 dark:text-zinc-400">
+            <p className="mt-0.5 truncate text-[11px] leading-tight text-slate-500 dark:text-zinc-400">
               {online ? (
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
                   En línea
@@ -323,96 +388,150 @@ export default function ChatView() {
             </p>
           </div>
         </Link>
-      </div>
+      </header>
 
-      {/* Área de mensajes */}
-      <div className="flex-1 space-y-2.5 px-4 py-4 pb-24 lg:pb-6 sm:px-5">
+      {/* Lista de mensajes con scroll contenido */}
+      <div
+        ref={messagesContainerRef}
+        className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain bg-slate-100/80 px-3 py-3 dark:bg-[#0B0B0D] sm:px-4"
+      >
         {messages.length === 0 ? (
-          <div className="py-12 text-center">
+          <div className="flex h-full flex-col items-center justify-center py-8 text-center">
             <Avatar
               src={otherUser?.avatar_url}
               name={otherUser?.full_name}
-              sizeClass="mx-auto h-14 w-14"
+              sizeClass="h-14 w-14"
               textClass="text-base"
             />
-            <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-zinc-100">
+            <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-zinc-100">
               {otherUser?.full_name || 'Estudiante UNEFA'}
             </p>
             {otherUser?.username && (
-              <p className="text-xs text-slate-400 dark:text-zinc-500">@{otherUser.username}</p>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">@{otherUser.username}</p>
             )}
-            <p className="mx-auto mt-2 max-w-xs text-xs text-slate-500 dark:text-zinc-400">
+            <p className="mx-auto mt-2 max-w-xs text-xs text-slate-600 dark:text-zinc-400">
               Envía el primer mensaje para comenzar la conversación.
             </p>
           </div>
         ) : (
-          messages.map((msg, idx) => {
-            const isOwn = msg.sender_id === user?.id;
-            const prevMsg = idx > 0 ? messages[idx - 1] : null;
-            const showDayDivider =
-              !prevMsg || getDayKey(prevMsg.created_at) !== getDayKey(msg.created_at);
-            const isFresh = freshMessageIdsRef.current.has(msg.id);
+          <div className="flex flex-col">
+            {messages.map((msg, idx) => {
+              const isOwn = msg.sender_id === user?.id;
+              const prevMsg = idx > 0 ? messages[idx - 1] : null;
+              const nextMsg = idx < messages.length - 1 ? messages[idx + 1] : null;
 
-            return (
-              <div key={msg.id}>
-                {showDayDivider && (
-                  <div className="my-3 flex items-center justify-center">
-                    <span className="rounded-full border border-slate-200/80 bg-slate-50 px-3 py-0.5 text-[11px] font-medium text-slate-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                      {formatDayDivider(msg.created_at)}
-                    </span>
-                  </div>
-                )}
+              const showDayDivider =
+                !prevMsg || getDayKey(prevMsg.created_at) !== getDayKey(msg.created_at);
+              const nextShowsDayDivider = Boolean(
+                nextMsg && getDayKey(nextMsg.created_at) !== getDayKey(msg.created_at)
+              );
 
-                <div
-                  className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
-                >
+              const isSameSenderAsPrev = Boolean(
+                prevMsg && !showDayDivider && prevMsg.sender_id === msg.sender_id
+              );
+              const isSameSenderAsNext = Boolean(
+                nextMsg && !nextShowsDayDivider && nextMsg.sender_id === msg.sender_id
+              );
+
+              const isGroupStart = !isSameSenderAsPrev;
+              const isGroupEnd = !isSameSenderAsNext;
+              const isFresh = freshMessageIdsRef.current.has(msg.id);
+              const bubbleRadius = getBubbleRadiusClass(isOwn, isGroupStart, isGroupEnd);
+
+              const rowSpacing = showDayDivider
+                ? ''
+                : idx === 0
+                  ? ''
+                  : isSameSenderAsPrev
+                    ? 'mt-0.5'
+                    : 'mt-2.5';
+
+              return (
+                <div key={msg.id} className={rowSpacing}>
+                  {showDayDivider && (
+                    <div className="my-2.5 flex items-center justify-center first:mt-0">
+                      <span className="rounded-full border border-slate-200/90 bg-white/95 px-3 py-0.5 text-[11px] font-medium text-slate-600 dark:border-zinc-800 dark:bg-zinc-900/95 dark:text-zinc-300">
+                        {formatDayDivider(msg.created_at)}
+                      </span>
+                    </div>
+                  )}
+
                   <div
-                    className={`max-w-[82%] rounded-2xl px-4 py-2.5 sm:max-w-[75%] ${
-                      isFresh ? 'animate-dm-message-in' : ''
-                    } ${
-                      isOwn
-                        ? 'rounded-br-sm bg-[#0B2545] text-white dark:bg-blue-600'
-                        : 'rounded-bl-sm border border-slate-200/70 bg-slate-100/90 text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100'
+                    className={`flex items-end gap-1.5 ${
+                      isOwn ? 'justify-end' : 'justify-start'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">
-                      {msg.content}
-                    </p>
+                    {/* Avatar discreto solo en la última burbuja de cada grupo recibido */}
+                    {!isOwn && (
+                      <div className="w-7 shrink-0">
+                        {isGroupEnd && (
+                          <Avatar
+                            src={otherUser?.avatar_url}
+                            name={otherUser?.full_name}
+                            sizeClass="h-7 w-7"
+                            textClass="text-[10px]"
+                          />
+                        )}
+                      </div>
+                    )}
+
                     <div
-                      className={`mt-1.5 flex items-center justify-end gap-1.5 text-[10px] ${
+                      className={`flow-root max-w-[78%] px-3.5 py-2 lg:max-w-[65%] ${bubbleRadius} ${
+                        isFresh ? 'animate-dm-message-in' : ''
+                      } ${
                         isOwn
-                          ? 'text-blue-100/80 dark:text-blue-100/85'
-                          : 'text-slate-400 dark:text-zinc-500'
+                          ? 'bg-[#0B2545] text-white dark:bg-blue-600 dark:text-white'
+                          : 'border border-slate-200/90 bg-white text-slate-900 dark:border-zinc-700/70 dark:bg-zinc-800/95 dark:text-zinc-100'
                       }`}
                     >
-                      <span>{formatMessageTime(msg.created_at)}</span>
-                      {isOwn && (
-                        <span
-                          aria-label={msg.read_at ? 'Leído' : 'Enviado'}
-                          title={msg.read_at ? 'Leído' : 'Enviado'}
-                          className="inline-flex items-center"
-                        >
-                          {msg.read_at ? (
-                            <CheckCheck size={13} className="text-amber-300 dark:text-blue-200" />
-                          ) : (
-                            <Check size={13} />
-                          )}
-                        </span>
-                      )}
+                      <span className="whitespace-pre-wrap wrap-break-word text-[14px] leading-[1.42]">
+                        {msg.content}
+                      </span>
+
+                      <span
+                        className={`float-right ml-2.5 mt-1.5 inline-flex items-center gap-1 whitespace-nowrap text-[10px] leading-none tabular-nums ${
+                          isOwn
+                            ? 'text-blue-200/85 dark:text-blue-100/85'
+                            : 'text-slate-500 dark:text-zinc-400'
+                        }`}
+                      >
+                        <span>{formatMessageTime(msg.created_at)}</span>
+                        {isOwn && (
+                          <span
+                            aria-label={msg.read_at ? 'Leído' : 'Enviado'}
+                            title={msg.read_at ? 'Leído' : 'Enviado'}
+                            className="inline-flex items-center"
+                          >
+                            {msg.read_at ? (
+                              <CheckCheck
+                                size={13}
+                                className="text-amber-300 dark:text-sky-200"
+                              />
+                            ) : (
+                              <Check size={13} />
+                            )}
+                          </span>
+                        )}
+                      </span>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+          </div>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
-      {/* Barra de envío fija en móvil sobre BottomNav y sticky en escritorio (sin <form>) */}
-      <div className="fixed bottom-16 left-0 right-0 z-40 border-t border-slate-200/80 bg-white/95 px-4 py-2.5 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/95 lg:sticky lg:bottom-0 lg:bg-white lg:px-5 dark:lg:bg-[#101010]">
+      {/* Composer estilo Telegram pegado al borde inferior (sin <form>) */}
+      <div
+        className={`shrink-0 border-t border-slate-200/90 bg-white px-3 pt-2 dark:border-zinc-800/90 dark:bg-[#101010] sm:px-4 ${
+          keyboardOffset > 0
+            ? 'pb-2'
+            : 'pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-2.5'
+        }`}
+      >
         {error && (
-          <div className="mx-auto mb-2 flex max-w-lg animate-micro-fade-up items-center justify-between gap-2 rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300 lg:max-w-none">
+          <div className="mb-2 flex animate-micro-fade-up items-center justify-between gap-2 rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">
             <span className="flex min-w-0 items-center gap-1.5">
               <AlertCircle size={14} className="shrink-0" />
               <span className="truncate">{error}</span>
@@ -428,7 +547,7 @@ export default function ChatView() {
           </div>
         )}
 
-        <div className="mx-auto flex max-w-lg items-end gap-2 lg:max-w-none">
+        <div className="flex items-end gap-2">
           <div className="relative flex-1">
             <textarea
               ref={inputRef}
@@ -448,7 +567,7 @@ export default function ChatView() {
                 }
               }}
               placeholder="Escribe un mensaje..."
-              className="block max-h-28 w-full resize-none overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-blue-400 focus:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-blue-500 dark:focus:bg-zinc-900 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="block max-h-28 min-h-10 w-full resize-none overflow-y-auto rounded-2xl border border-slate-300/90 bg-slate-100 px-3.5 py-2.5 text-sm leading-5 text-slate-900 placeholder:text-slate-500 outline-none transition-colors focus:border-[#0B2545] focus:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-blue-500 dark:focus:bg-zinc-900 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             />
             {trimmedLength >= 800 && (
               <span
@@ -457,7 +576,7 @@ export default function ChatView() {
                     ? 'text-red-600 dark:text-red-400'
                     : trimmedLength >= 920
                       ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-slate-400 dark:text-zinc-500'
+                      : 'text-slate-500 dark:text-zinc-400'
                 }`}
               >
                 {trimmedLength}/{MAX_MESSAGE_LENGTH}
@@ -469,10 +588,10 @@ export default function ChatView() {
             type="button"
             onClick={handleSend}
             disabled={!trimmedLength || isOverLimit || sending}
-            className="flex h-10 w-10 shrink-0 touch-manipulation select-none items-center justify-center rounded-full bg-[#0B2545] text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="flex h-10 w-10 shrink-0 touch-manipulation select-none items-center justify-center rounded-full bg-[#0B2545] text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:bg-slate-200 disabled:text-slate-400 dark:bg-blue-600 dark:hover:bg-blue-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500"
             aria-label="Enviar mensaje"
           >
-            <Send size={18} />
+            <Send size={17} />
           </button>
         </div>
       </div>
