@@ -15,7 +15,7 @@
 ## 2. Reglas Críticas de Seguridad (NO ROMPER)
 
 ### Base de Datos y Supabase RLS
-1. **RLS obligatorio:** Todas las tablas (`profiles`, `posts`, `comments`, `comment_likes`, `likes`, `saved_posts`, `notifications`, `reports`) tienen `ROW LEVEL SECURITY` habilitado y privilegios `GRANT` explícitos para `authenticated`. Nunca deshabilitar RLS ni crear políticas duplicadas.
+1. **RLS obligatorio:** Todas las tablas (`profiles`, `posts`, `comments`, `comment_likes`, `likes`, `saved_posts`, `notifications`, `reports`, `conversations`, `messages`) tienen `ROW LEVEL SECURITY` habilitado y privilegios `GRANT` explícitos para `authenticated`. Nunca deshabilitar RLS ni crear políticas duplicadas.
 2. **Sin acceso anónimo de lectura:** Todas las políticas de lectura (`SELECT`) están restringidas a `TO authenticated`. **Prohibido** crear políticas `FOR SELECT TO public` o `TO anon`.
 3. **Protección de `is_admin` (Escalada de privilegios bloqueada):**
   - El rol `authenticated` y `anon` tienen revocado el permiso `UPDATE (is_admin)` sobre `public.profiles`.
@@ -28,7 +28,7 @@
 1. **Allowlist en actualizaciones (`authService.js`):**
   - `updateProfile(userId, updates)` filtra estrictamente mediante `ALLOWED_PROFILE_UPDATES = ['full_name', 'career', 'semester', 'bio', 'avatar_url']`. No volver a usar spread abierto `{ ...updates }` directo a Supabase.
 2. **Consultas públicas con columnas explícitas:**
-  - Para perfiles públicos (`getProfileByUsername`, `searchProfiles`, `getRecentProfiles`), usar `PUBLIC_PROFILE_FIELDS` (`id, full_name, username, career, semester, avatar_url, bio`) en lugar de `select('*')`.
+  - Para perfiles públicos (`getProfileByUsername`, `searchProfiles`, `getRecentProfiles` en `authService.js` y participantes de DM en `dmService.js`), usar `PUBLIC_PROFILE_FIELDS` (`id, full_name, username, career, semester, avatar_url, bio`) en lugar de `select('*')`.
 3. **Sanitización en filtros PostgREST:**
   - En `searchProfiles`, limpiar caracteres especiales de PostgREST (`, ( ) . % \ _`) antes de construir filtros `.or(...)`.
 
@@ -46,10 +46,11 @@
 - **Limpieza al cerrar sesión:** Cuando `user` pasa a `null`, cerrar `CreatePostModal`, limpiar `newPost`, resetear `category` a `'Todos'` y limpiar `searchInput`.
 - **Modal protegido:** Renderizar `<CreatePostModal />` únicamente cuando `user` exista (`{user && <CreatePostModal ... />}`).
 - **Espaciado superior:** Mantener `pt-[4.5rem]` en `<main>` dentro de `AuthLayout` para compatibilidad consistente entre versiones de Tailwind con el `Navbar` móvil fijo.
-- **Contenedores `fixed` y transiciones de ruta:** Mantener `.animate-micro-fade` (solo `opacity`, sin `transform`) en el wrapper de ruta de `App.jsx` para que elementos con `position: fixed` (como la barra de comentarios de `PostDetail.jsx` en móvil) se anclen al *viewport* y no a un contenedor con `transform`.
-- **Avatares con fallback (`src/components/Avatar.jsx`):** Usar siempre el componente reutilizable `<Avatar />` (con fallback automático a iniciales si `avatar_url` es nulo o falla al cargar) en tarjetas (`PostCard.jsx`), detalle (`PostDetail.jsx`) y perfil (`Profile.jsx`), evitando etiquetas `<img>` directas sin manejo de error.
+- **Contenedores `fixed` y transiciones de ruta:** Mantener `.animate-micro-fade` (solo `opacity`, sin `transform`) en el wrapper de ruta de `App.jsx` para que elementos con `position: fixed` (como la barra de comentarios de `PostDetail.jsx` y el input de `ChatView.jsx` en móvil) se anclen al *viewport* y no a un contenedor con `transform`.
+- **Avatares con fallback (`src/components/Avatar.jsx`):** Usar siempre el componente reutilizable `<Avatar />` (con fallback automático a iniciales si `avatar_url` es nulo o falla al cargar) en tarjetas (`PostCard.jsx`), detalle (`PostDetail.jsx`), perfil (`Profile.jsx`) y DMs (`Messages.jsx`, `ChatView.jsx`), evitando etiquetas `<img>` directas sin manejo de error.
 - **Identidad visual (`src/components/AppLogo.jsx` y `public/`):** Mantener el monograma `UP` limpio y espaciado en `AppLogo.jsx` (con soporte para `icon` / `full`, `light` / `dark` y `size`), y alinear los íconos de `public/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `pwa-192x192.png`, `pwa-512x512.png`) cuando se actualice el branding de la PWA.
-- **Estética plana, escala táctil y micro-interacciones:** Mantener el diseño plano tipo hilo/editorial (sin burbujas en comentarios) en `PostCard.jsx` y `PostDetail.jsx`, conservar tamaños de íconos legibles en móvil (`>= 14px–16px` en acciones secundarias y `18px–20px` en acciones principales) con `touch-manipulation select-none`, y usar utilidades cortas (`animate-micro-pop` de `200ms`, `animate-micro-fade-up` de `180ms`, `animate-micro-fade` de `160ms` y `active:scale-*`) definidas en `src/index.css` respetando `@media (prefers-reduced-motion: reduce)` sin interferir con candados `useRef` ni suscripciones Realtime.
+- **Estética plana, escala táctil y micro-interacciones:** Mantener el diseño plano tipo hilo/editorial (sin burbujas en comentarios) en `PostCard.jsx` y `PostDetail.jsx`, conservar tamaños de íconos legibles en móvil (`>= 14px–16px` en acciones secundarias y `18px–20px` en acciones principales) con `touch-manipulation select-none`, y usar utilidades cortas (`animate-micro-pop` de `200ms`, `animate-micro-fade-up` de `180ms`, `animate-micro-fade` de `160ms`, `animate-dm-message-in` de `200ms` y `active:scale-*`) definidas en `src/index.css` respetando `@media (prefers-reduced-motion: reduce)` sin interferir con candados `useRef` ni suscripciones Realtime.
+- **Contraste global y autofill en modo oscuro (`src/index.css`):** Mantener `:root.dark { color-scheme: dark; }`, los estilos base en `@layer base` encapsulados bajo `.dark` para `input`, `textarea`, `select`, `option` y `::placeholder`, y el fix de `:-webkit-autofill` en `.dark` para evitar fondos blancos/amarillos al autocompletar en Chrome/Edge. Al usar `focus:bg-white` en campos, acompañar siempre con `dark:focus:bg-zinc-800` o `dark:focus:bg-zinc-900`.
 
 ---
 
@@ -80,6 +81,13 @@
 - **Notificaciones (`INSERT`):** Política para `authenticated` exigiendo `auth.uid() = actor_id`, `user_id <> actor_id`, `type IN ('like', 'comment')` y `post_id` perteneciente a `user_id`.
 - **Storage (`avatars` y `post-images`):** Reglas en `storage.objects` restringidas a `authenticated` con aislamiento por carpeta `(storage.foldername(name))[1] = auth.uid()::text` en `INSERT`, `UPDATE` y `DELETE` (además de `auth.uid() = owner` en `UPDATE`/`DELETE`).
 
+### Módulo de Mensajes Directos (DM)
+- **Base de datos y Realtime (`conversations` y `messages`):** RLS y `GRANT` para `authenticated`, orden canónico `user1_id < user2_id` con `UNIQUE (user1_id, user2_id)`, `messages.content` de 1 a 1000 caracteres, trigger `on_dm_message_inserted` (actualiza `last_message_at` y `last_message_preview`) y Supabase Realtime habilitado en ambas tablas.
+- **Servicio (`src/services/dmService.js`):** Usa exclusivamente `supabase.auth.getSession()` (sin aceptar `sender_id` externo) y `PUBLIC_PROFILE_FIELDS` exportado desde `src/services/authService.js`. `getOrCreateConversation` bloquea auto-chat, ordena `[currentUserId, otherUserId].sort()`, hace `SELECT` previo y solo inserta si no existe capturando `23505`; `sendMessage` valida `.trim()` y `<= 1000` chars; `markConversationAsRead` actualiza `read_at` solo en mensajes recibidos no leídos y emite `dm-updated`; `subscribeToConversation` y `subscribeToInbox` devuelven limpieza con `supabase.removeChannel`.
+- **Rutas, navegación y accesos:** Rutas protegidas `/messages` (`src/pages/Messages.jsx`) y `/messages/:conversationId` (`src/pages/ChatView.jsx`) en `src/App.jsx`; acceso **Mensajes** con badge de no leídos en tiempo real en `Sidebar.jsx` y `BottomNav.jsx`; botón **Enviar mensaje** en `Profile.jsx` (perfiles ajenos) y `PostDetail.jsx` (destacado en `Mercado`).
+- **UX de chat (`src/pages/ChatView.jsx`):** Auto-scroll al último mensaje, candado de concurrencia (`sending` + `sendingRef`), `<textarea>` `rounded-2xl` con contraste oscuro explícito y scrollbar vertical oculto, burbujas espaciosas (`px-4 py-2.5`) y animación `.animate-dm-message-in` (`translateY(8px) scale(0.98)` → `translateY(0) scale(1)`, `200ms`) aplicada solo a burbujas recién llegadas/enviadas sin afectar contenedores con hijos `fixed`.
+
 ### Criterios de trabajo y cierre
 - Aplicar y verificar cambios archivo por archivo, probar build de producción (`npm run build`) y validar en local (`npm run dev`, limpiando caché o *service worker* del navegador/PWA si se ven versiones anteriores) antes de hacer `push` a `main` / despliegue en Cloudflare Pages.
-- Mantener la consola limpia en producción (logs de depuración condicionados a `import.meta.env.DEV`) y completar pruebas de flujos clave (posts con imagen/PDF, hilos y likes en comentarios, notificaciones cruzadas, moderación de admin, sesión y build) antes de abrir la beta a los 30 compañeros.
+- **Worktrees y `.env`:** Al trabajar en un Git worktree nuevo, copiar el archivo `.env` desde la raíz principal antes de levantar `npm run dev` o validar contra Supabase (`.env` no está versionado en Git).
+- Mantener la consola limpia en producción (logs de depuración condicionados a `import.meta.env.DEV`) y completar pruebas de flujos clave (posts con imagen/PDF, hilos y likes en comentarios, notificaciones cruzadas, DMs en tiempo real, moderación de admin, sesión y build) antes de abrir la beta a los 30 compañeros.

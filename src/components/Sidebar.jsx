@@ -26,6 +26,7 @@ import {
   DM_UPDATED_EVENT,
 } from '../services/dmService';
 import AppLogo from './AppLogo';
+import InstallPWAButton from './InstallPWAButton';
 
 export default function Sidebar({ onCreatePost, onExplore }) {
   const { user, logout } = useAuth();
@@ -258,6 +259,8 @@ export default function Sidebar({ onCreatePost, onExplore }) {
             />
             <span>Mi Perfil</span>
           </Link>
+
+          <InstallPWAButton variant="sidebar" />
         </nav>
 
         <button

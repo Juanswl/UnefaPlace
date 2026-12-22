@@ -21,6 +21,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { usePresence } from '../context/PresenceContext';
 import CategoryFilter from '../components/CategoryFilter';
+import InstallPWAButton from '../components/InstallPWAButton';
 import PostCard from '../components/PostCard';
 import PostSkeleton from '../components/PostSkeleton';
 import supabase from '../lib/supabaseClient';
@@ -325,6 +326,9 @@ export default function Home({
       <div className="hidden items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-zinc-800/80 lg:flex">
         <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100">Inicio</h2>
       </div>
+
+      {/* Banner discreto de instalación PWA (descartable, solo en Home) */}
+      <InstallPWAButton variant="banner" />
 
       {/* Caja rápida de publicación en escritorio */}
       {user && (

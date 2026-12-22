@@ -32,6 +32,7 @@ import PostCard from '../components/PostCard';
 import PostSkeleton from '../components/PostSkeleton';
 import EditProfileModal from '../components/EditProfileModal';
 import Avatar from '../components/Avatar';
+import InstallPWAButton from '../components/InstallPWAButton';
 
 export default function Profile() {
   const { username } = useParams();
@@ -352,6 +353,9 @@ export default function Profile() {
             </div>
           )}
         </div>
+
+        {/* Opción fija para instalar la PWA desde el perfil propio */}
+        {isOwnProfile && <InstallPWAButton variant="profile" className="mt-4" />}
 
         {/* Botón de WhatsApp si tiene teléfono registrado */}
         {whatsappUrl && (
