@@ -357,40 +357,40 @@ export default function PostDetail() {
         </Link>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
             <Link
               to={commentAuthorUrl}
-              className="truncate text-[13px] font-semibold text-slate-900 hover:underline dark:text-zinc-100"
+              className="truncate text-[14px] font-bold text-[#0F1419] hover:underline dark:text-[#E7E9EA]"
             >
               {comment.author?.full_name || 'Usuario UNEFA'}
             </Link>
-            <span className="text-[11px] text-slate-400 dark:text-zinc-500">
-              {formatRelativeTime(comment.created_at)}
+            <span className="text-xs text-[#536471] dark:text-[#71767B]">
+              · {formatRelativeTime(comment.created_at)}
             </span>
           </div>
 
           {canDeleteComment && confirmDeleteCommentId === comment.id ? (
-            <div className="mt-1.5 inline-flex animate-micro-fade-up items-center gap-2 rounded-xl bg-red-50 px-2.5 py-1 text-xs dark:bg-red-950/50">
-              <span className="font-medium text-red-600 dark:text-red-400">
+            <div className="mt-1.5 inline-flex animate-micro-fade-up items-center gap-2 rounded-xl border border-[#F91880]/30 bg-[#F91880]/10 px-2.5 py-1 text-xs">
+              <span className="font-medium text-[#F91880]">
                 {isCommentOwner ? '¿Borrar comentario?' : '¿Borrar como admin?'}
               </span>
               <button
                 type="button"
                 onClick={() => handleDeleteComment(comment.id)}
-                className="rounded-lg bg-red-600 px-2 py-0.5 font-semibold text-white hover:bg-red-700"
+                className="rounded-full bg-[#F91880] px-2.5 py-0.5 font-bold text-white hover:opacity-90"
               >
                 Sí
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDeleteCommentId(null)}
-                className="rounded-lg bg-white px-2 py-0.5 font-medium text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                className="rounded-full bg-white px-2.5 py-0.5 font-medium text-[#536471] hover:bg-[#EFF3F4] dark:bg-[#16181C] dark:text-[#E7E9EA] dark:hover:bg-[#2F3336]"
               >
                 No
               </button>
             </div>
           ) : (
-            <p className="mt-0.5 whitespace-pre-line wrap-break-word text-sm leading-relaxed text-slate-800 dark:text-zinc-200">
+            <p className="mt-0.5 whitespace-pre-line wrap-break-word text-[14px] leading-relaxed text-[#0F1419] dark:text-[#E7E9EA]">
               {comment.content}
             </p>
           )}
@@ -401,10 +401,10 @@ export default function PostDetail() {
               <button
                 type="button"
                 onClick={() => handleCommentLike(comment)}
-                className={`inline-flex min-h-7 touch-manipulation select-none items-center gap-1.5 rounded-full py-0.5 pr-1.5 text-xs font-medium transition-all duration-150 active:scale-95 ${
+                className={`inline-flex min-h-7 touch-manipulation select-none items-center gap-1.5 rounded-full py-0.5 pr-1.5 text-xs font-medium transition-colors duration-150 active:scale-95 ${
                   comment.isLiked
-                    ? 'text-red-500 dark:text-red-400'
-                    : 'text-slate-500 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400'
+                    ? 'text-[#F91880]'
+                    : 'text-[#536471] hover:text-[#F91880] dark:text-[#71767B] dark:hover:text-[#F91880]'
                 }`}
               >
                 <Heart
@@ -420,7 +420,7 @@ export default function PostDetail() {
                 <button
                   type="button"
                   onClick={() => handleStartReply(comment, rootId || comment.id)}
-                  className="inline-flex min-h-7 touch-manipulation select-none items-center rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-500 transition-all duration-150 active:scale-95 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  className="inline-flex min-h-7 touch-manipulation select-none items-center rounded-full px-1.5 py-0.5 text-xs font-medium text-[#536471] transition-colors duration-150 active:scale-95 hover:text-[#1D9BF0] dark:text-[#71767B] dark:hover:text-[#1D9BF0]"
                 >
                   Responder
                 </button>
@@ -430,7 +430,7 @@ export default function PostDetail() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteCommentId(comment.id)}
-                  className="inline-flex min-h-7 touch-manipulation select-none items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium text-slate-400 transition-all duration-150 active:scale-95 hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400"
+                  className="inline-flex min-h-7 touch-manipulation select-none items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium text-[#536471] transition-colors duration-150 active:scale-95 hover:text-[#F91880] dark:text-[#71767B] dark:hover:text-[#F91880]"
                 >
                   <Trash2 size={14} />
                   Eliminar
@@ -469,32 +469,33 @@ export default function PostDetail() {
 
   return (
     <div className="pb-28 lg:pb-8">
-      {/* Barra superior de volver */}
-      <div className="border-b border-slate-200/80 px-4 py-3 dark:border-zinc-800/80 sm:px-5">
+      {/* Barra superior sticky estilo X */}
+      <div className="sticky top-14 z-30 flex items-center gap-3 border-b border-[#EFF3F4] bg-white/80 px-4 py-3 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="flex touch-manipulation select-none items-center gap-1.5 text-sm font-medium text-slate-700 transition-all duration-150 active:scale-95 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+          className="flex h-8 w-8 touch-manipulation select-none items-center justify-center rounded-full text-[#0F1419] transition-colors active:scale-90 hover:bg-[#0F1419]/[0.08] dark:text-[#E7E9EA] dark:hover:bg-[#E7E9EA]/[0.1]"
+          aria-label="Volver"
         >
-          <ArrowLeft size={17} />
-          Volver
+          <ArrowLeft size={19} />
         </button>
+        <h2 className="text-[17px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">Publicación</h2>
       </div>
 
       {/* Post completo */}
-      <article className="border-b border-slate-200/80 bg-white px-4 py-4 dark:border-zinc-800/80 dark:bg-[#101010] sm:px-5">
+      <article className="border-b border-[#EFF3F4] bg-white px-4 py-4 dark:border-[#2F3336] dark:bg-black sm:px-5">
         {/* Cabecera del autor */}
         <div className="flex items-start gap-3">
           <Link to={authorUrl} className="relative shrink-0">
             <Avatar
               src={post.author?.avatar_url}
               name={post.author?.full_name}
-              sizeClass="h-11 w-11"
-              textClass="text-sm"
+              sizeClass="h-10 w-10"
+              textClass="text-xs"
             />
             {isUserOnline(post.user_id) && (
               <span
-                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#101010]"
+                className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-black"
                 title="En línea"
               />
             )}
@@ -502,18 +503,15 @@ export default function PostDetail() {
           <div className="min-w-0 flex-1">
             <Link
               to={authorUrl}
-              className="block truncate text-sm font-semibold text-slate-900 hover:underline dark:text-zinc-100"
+              className="block truncate text-[15px] font-bold text-[#0F1419] hover:underline dark:text-[#E7E9EA]"
             >
               {post.author?.full_name}
             </Link>
-            <p className="truncate text-xs text-slate-500 dark:text-zinc-400">
+            <p className="truncate text-xs text-[#536471] dark:text-[#71767B]">
               <Link to={authorUrl} className="hover:underline">
                 @{post.author?.username}
               </Link>{' '}
               · {post.author?.career} · {formatSemester(post.author?.semester)}
-            </p>
-            <p className="mt-0.5 text-xs text-slate-400 dark:text-zinc-500">
-              {formatRelativeTime(post.created_at)}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
@@ -524,7 +522,7 @@ export default function PostDetail() {
               <button
                 type="button"
                 onClick={() => setConfirmDeletePost(true)}
-                className="touch-manipulation select-none rounded-full p-2 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                className="touch-manipulation select-none rounded-full p-2 text-[#536471] transition-colors duration-150 active:scale-90 hover:bg-[#F91880]/10 hover:text-[#F91880] dark:text-[#71767B] dark:hover:bg-[#F91880]/15 dark:hover:text-[#F91880]"
                 aria-label="Eliminar publicación"
               >
                 <Trash2 size={16} />
@@ -535,8 +533,8 @@ export default function PostDetail() {
 
         {/* Confirmación rápida de borrado de post */}
         {canDeletePost && confirmDeletePost && (
-          <div className="mt-3 flex animate-micro-fade-up items-center justify-between rounded-xl bg-red-50 px-3 py-2 text-xs dark:bg-red-950/50">
-            <span className="font-medium text-red-700 dark:text-red-300">
+          <div className="mt-3 flex animate-micro-fade-up items-center justify-between rounded-xl border border-[#F91880]/30 bg-[#F91880]/10 px-3 py-2 text-xs">
+            <span className="font-medium text-[#F91880]">
               {isPostOwner ? '¿Eliminar esta publicación?' : '¿Eliminar esta publicación como admin?'}
             </span>
             <div className="flex items-center gap-2">
@@ -544,7 +542,7 @@ export default function PostDetail() {
                 type="button"
                 onClick={() => setConfirmDeletePost(false)}
                 disabled={deletingPost}
-                className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="rounded-full px-2.5 py-1 font-medium text-[#536471] hover:bg-white/70 dark:text-[#E7E9EA] dark:hover:bg-white/10"
               >
                 Cancelar
               </button>
@@ -552,7 +550,7 @@ export default function PostDetail() {
                 type="button"
                 onClick={handleDeletePost}
                 disabled={deletingPost}
-                className="rounded-lg bg-red-600 px-2.5 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                className="rounded-full bg-[#F91880] px-3 py-1 font-bold text-white hover:opacity-90 disabled:opacity-50"
               >
                 {deletingPost ? 'Borrando...' : 'Eliminar'}
               </button>
@@ -561,7 +559,7 @@ export default function PostDetail() {
         )}
 
         {/* Contenido */}
-        <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-slate-800 dark:text-zinc-100">
+        <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-[#0F1419] dark:text-[#E7E9EA]">
           {post.content}
         </p>
 
@@ -569,16 +567,16 @@ export default function PostDetail() {
         {post.image_url && (
           <div className="mt-3">
             {isPdfUrl(post.image_url) ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EFF3F4] bg-[#F7F9F9] p-3 dark:border-[#2F3336] dark:bg-[#16181C]">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
-                    <FileText size={21} />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F91880]/10 text-[#F91880]">
+                    <FileText size={20} />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                    <p className="truncate text-sm font-semibold text-[#0F1419] dark:text-[#E7E9EA]">
                       {extractPdfName(post.image_url)}
                     </p>
-                    <p className="text-[11px] font-medium uppercase text-slate-400 dark:text-zinc-500">
+                    <p className="text-[11px] font-medium uppercase text-[#536471] dark:text-[#71767B]">
                       Documento PDF
                     </p>
                   </div>
@@ -587,40 +585,46 @@ export default function PostDetail() {
                   href={post.image_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1D9BF0] px-3.5 py-1.5 text-xs font-bold text-white transition-all duration-150 active:scale-95 hover:bg-[#1A8CD8]"
                 >
                   <span>Ver PDF</span>
-                  <ExternalLink size={14} />
+                  <ExternalLink size={13} />
                 </a>
               </div>
             ) : (
               <img
                 src={post.image_url}
                 alt="Imagen del post"
-                className="max-h-110 w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
+                className="max-h-110 w-full rounded-2xl border border-[#EFF3F4] object-cover dark:border-[#2F3336]"
                 loading="lazy"
               />
             )}
           </div>
         )}
 
+        <p className="mt-3 text-xs text-[#536471] dark:text-[#71767B]">
+          {formatRelativeTime(post.created_at)}
+        </p>
+
         {/* Like y Mensaje directo */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFF3F4] pt-2.5 dark:border-[#2F3336]">
           <button
             type="button"
             onClick={handleLike}
-            className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-all duration-150 active:scale-95 ${
+            className={`group inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full pr-2.5 text-sm transition-colors duration-150 active:scale-95 ${
               isLiked
-                ? 'font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
+                ? 'font-semibold text-[#F91880]'
+                : 'text-[#536471] hover:text-[#F91880] dark:text-[#71767B] dark:hover:text-[#F91880]'
             }`}
           >
-            <Heart
-              key={isLiked ? 'post-liked' : 'post-unliked'}
-              size={19}
-              fill={isLiked ? 'currentColor' : 'none'}
-              className={isLiked ? 'animate-micro-pop' : ''}
-            />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#F91880]/10">
+              <Heart
+                key={isLiked ? 'post-liked' : 'post-unliked'}
+                size={19}
+                fill={isLiked ? 'currentColor' : 'none'}
+                className={isLiked ? 'animate-micro-pop' : ''}
+              />
+            </span>
             <span>
               {likesCount} {likesCount === 1 ? 'like' : 'likes'}
             </span>
@@ -631,10 +635,10 @@ export default function PostDetail() {
               type="button"
               onClick={handleMessageAuthor}
               disabled={startingDm}
-              className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 disabled:opacity-50 ${
+              className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 active:scale-95 disabled:opacity-50 ${
                 post.category === 'Mercado'
-                  ? 'bg-[#0B2545] text-white hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800'
+                  ? 'bg-[#1D9BF0] text-white hover:bg-[#1A8CD8]'
+                  : 'border border-[#CFD9DE] bg-transparent text-[#0F1419] hover:bg-[#0F1419]/[0.06] dark:border-[#536471] dark:text-[#E7E9EA] dark:hover:bg-white/[0.08]'
               }`}
             >
               <MessageCircle size={15} />
@@ -644,35 +648,35 @@ export default function PostDetail() {
         </div>
 
         {dmError && (
-          <p className="mt-2 animate-micro-fade-up rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          <p className="mt-2 animate-micro-fade-up rounded-xl border border-[#F91880]/30 bg-[#F91880]/10 px-3 py-2 text-xs text-[#F91880]">
             {dmError}
           </p>
         )}
       </article>
 
       {/* Sección de comentarios planos con hilos de 1 nivel */}
-      <div className="bg-white px-4 py-4 dark:bg-[#101010] sm:px-5">
+      <div className="bg-white px-4 py-4 dark:bg-black sm:px-5">
         <div className="mb-3.5 flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-            Comentarios ({comments.length})
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#536471] dark:text-[#71767B]">
+            Respuestas ({comments.length})
           </h3>
         </div>
 
         {/* Lista de comentarios agrupados por hilo */}
         {threadedComments.length === 0 ? (
-          <div className="rounded-2xl bg-slate-50/80 px-4 py-8 text-center dark:bg-zinc-900/50">
-            <p className="text-sm text-slate-500 dark:text-zinc-400">
-              Sé el primero en comentar este hilo.
+          <div className="rounded-2xl border border-[#EFF3F4] bg-[#F7F9F9] px-4 py-8 text-center dark:border-[#2F3336] dark:bg-[#16181C]/60">
+            <p className="text-sm text-[#536471] dark:text-[#71767B]">
+              Sé el primero en responder este hilo.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-zinc-800/70">
+          <div className="divide-y divide-[#EFF3F4] dark:divide-[#2F3336]">
             {threadedComments.map((rootComment) => (
               <div key={rootComment.id} className="py-3.5 first:pt-0 last:pb-0">
                 {renderCommentItem(rootComment, { isReply: false, rootId: rootComment.id })}
 
                 {rootComment.replies.length > 0 && (
-                  <div className="ml-8 mt-3 space-y-3 border-l-2 border-slate-200/80 pl-3.5 dark:border-zinc-800 sm:ml-10">
+                  <div className="ml-8 mt-3 space-y-3 border-l-2 border-[#EFF3F4] pl-3.5 dark:border-[#2F3336] sm:ml-10">
                     {rootComment.replies.map((reply) =>
                       renderCommentItem(reply, { isReply: true, rootId: rootComment.id })
                     )}
@@ -685,11 +689,11 @@ export default function PostDetail() {
       </div>
 
       {/* Input para nuevo comentario o respuesta - sin <form> para evitar sugerencias de contraseña en Android/Gboard */}
-      <div className="fixed bottom-16 left-0 right-0 z-40 border-t border-slate-200/80 bg-white/95 px-4 py-2.5 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/95 lg:static lg:border-t lg:bg-white lg:px-5 dark:lg:bg-[#101010]">
+      <div className="fixed bottom-16 left-0 right-0 z-40 border-t border-[#EFF3F4] bg-white/90 px-4 py-2.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/90 lg:static lg:border-t lg:bg-white lg:px-5 dark:lg:bg-black">
         {replyingTo && (
-          <div className="mx-auto mb-2 flex max-w-lg animate-micro-fade-up items-center justify-between rounded-xl bg-slate-100 px-3 py-1.5 text-xs text-slate-600 dark:bg-zinc-900 dark:text-zinc-300 lg:max-w-none">
+          <div className="mx-auto mb-2 flex max-w-lg animate-micro-fade-up items-center justify-between rounded-xl bg-[#EFF3F4] px-3 py-1.5 text-xs text-[#536471] dark:bg-[#16181C] dark:text-[#E7E9EA] lg:max-w-none">
             <span className="flex min-w-0 items-center gap-1.5 truncate">
-              <CornerDownRight size={15} className="shrink-0 text-blue-600 dark:text-blue-400" />
+              <CornerDownRight size={15} className="shrink-0 text-[#1D9BF0]" />
               <span className="truncate">
                 Respondiendo a <strong className="font-semibold">{replyingTo.authorName}</strong>
               </span>
@@ -697,7 +701,7 @@ export default function PostDetail() {
             <button
               type="button"
               onClick={() => setReplyingTo(null)}
-              className="ml-2 rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="ml-2 rounded-full p-1 text-[#536471] hover:bg-black/5 hover:text-[#0F1419] dark:text-[#71767B] dark:hover:bg-white/10 dark:hover:text-[#E7E9EA]"
               aria-label="Cancelar respuesta"
             >
               <X size={16} />
@@ -725,18 +729,18 @@ export default function PostDetail() {
             placeholder={
               replyingTo
                 ? `Responder a ${replyingTo.authorName}...`
-                : 'Escribe un comentario...'
+                : 'Publica tu respuesta...'
             }
-            className="flex-1 resize-none rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-blue-500 dark:focus:ring-blue-950"
+            className="flex-1 resize-none rounded-full border border-transparent bg-[#EFF3F4] px-4 py-2 text-sm text-[#0F1419] placeholder:text-[#536471] outline-none transition-colors focus:border-[#1D9BF0] focus:bg-white dark:bg-[#202327] dark:text-[#E7E9EA] dark:placeholder:text-[#71767B] dark:focus:border-[#1D9BF0] dark:focus:bg-black"
           />
           <button
             type="button"
             onClick={handleSendComment}
             disabled={!newComment.trim() || sending}
-            className="flex h-10 w-10 shrink-0 touch-manipulation select-none items-center justify-center rounded-full bg-[#0B2545] text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="flex h-10 w-10 shrink-0 touch-manipulation select-none items-center justify-center rounded-full bg-[#1D9BF0] text-white transition-all duration-150 active:scale-95 hover:bg-[#1A8CD8] disabled:opacity-40"
             aria-label="Enviar comentario"
           >
-            <Send size={18} />
+            <Send size={17} />
           </button>
         </div>
       </div>

@@ -76,7 +76,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/75 text-slate-900 backdrop-blur-lg dark:border-zinc-800/80 dark:bg-[#0A0A0A]/75 dark:text-zinc-100 lg:hidden">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#EFF3F4] bg-white/80 text-[#0F1419] backdrop-blur-md dark:border-[#2F3336] dark:bg-black/75 dark:text-[#E7E9EA] lg:hidden">
       <div className="mx-auto flex max-w-lg items-center justify-between px-4 pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 w-full min-w-0 items-center justify-between gap-2">
           {/* Logo oficial + nombre */}
@@ -92,7 +92,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="touch-manipulation select-none rounded-full p-2 text-slate-600 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="touch-manipulation select-none rounded-full p-2 text-[#536471] transition-colors duration-150 active:scale-90 hover:bg-[#0F1419]/[0.08] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:bg-[#E7E9EA]/[0.1] dark:hover:text-[#E7E9EA]"
               aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               title={isDark ? 'Modo claro' : 'Modo oscuro'}
             >
@@ -103,14 +103,14 @@ export default function Navbar() {
 
             <Link
               to="/notifications"
-              className="relative touch-manipulation select-none rounded-full p-2 text-slate-600 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="relative touch-manipulation select-none rounded-full p-2 text-[#536471] transition-colors duration-150 active:scale-90 hover:bg-[#0F1419]/[0.08] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:bg-[#E7E9EA]/[0.1] dark:hover:text-[#E7E9EA]"
               aria-label="Notificaciones"
             >
               <Bell size={20} />
               {unreadCount > 0 && (
                 <span
                   key={unreadCount}
-                  className="absolute right-1.5 top-1.5 h-2.5 w-2.5 animate-micro-pop rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0A0A0A]"
+                  className="absolute right-1.5 top-1.5 h-2.5 w-2.5 animate-micro-pop rounded-full bg-[#1D9BF0] ring-2 ring-white dark:ring-black"
                   title={`${unreadCount} sin leer`}
                 />
               )}
@@ -119,7 +119,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-all duration-150 active:scale-95 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="flex touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-[#536471] transition-colors duration-150 active:scale-95 hover:bg-[#0F1419]/[0.08] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:bg-[#E7E9EA]/[0.1] dark:hover:text-[#E7E9EA]"
               aria-label="Cerrar sesión"
             >
               <LogOut size={18} />

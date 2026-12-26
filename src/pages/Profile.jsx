@@ -196,18 +196,16 @@ export default function Profile() {
 
   if (loadingProfile) {
     return (
-      <div>
-        <div className="animate-pulse border-b border-slate-200/80 px-4 py-5 dark:border-zinc-800/80 sm:px-5">
-          <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-full bg-slate-200 dark:bg-zinc-800" />
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-1/2 rounded bg-slate-200 dark:bg-zinc-800" />
-              <div className="h-3 w-1/3 rounded bg-slate-100 dark:bg-zinc-800/60" />
+      <div className="bg-white dark:bg-black">
+        <div className="animate-pulse border-b border-[#EFF3F4] dark:border-[#2F3336]">
+          <div className="h-28 w-full bg-[#EFF3F4] dark:bg-[#16181C] sm:h-36" />
+          <div className="px-4 pb-5 sm:px-5">
+            <div className="-mt-10 h-20 w-20 rounded-full bg-[#EFF3F4] ring-4 ring-white dark:bg-[#2F3336] dark:ring-black sm:-mt-12 sm:h-24 sm:w-24" />
+            <div className="mt-3 space-y-2">
+              <div className="h-4 w-44 rounded-full bg-[#EFF3F4] dark:bg-[#2F3336]" />
+              <div className="h-3 w-28 rounded-full bg-[#EFF3F4]/80 dark:bg-[#16181C]" />
+              <div className="h-3 w-2/3 rounded-full bg-[#EFF3F4]/80 dark:bg-[#16181C]" />
             </div>
-          </div>
-          <div className="mt-4 space-y-2">
-            <div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-zinc-800/60" />
-            <div className="h-3 w-1/2 rounded bg-slate-100 dark:bg-zinc-800/60" />
           </div>
         </div>
         <PostSkeleton count={2} />
@@ -217,11 +215,14 @@ export default function Profile() {
 
   if (!profile) {
     return (
-      <div className="py-16 text-center">
-        <p className="text-slate-500 dark:text-zinc-400">Estudiante no encontrado</p>
+      <div className="px-6 py-16 text-center">
+        <p className="text-[15px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">
+          Estudiante no encontrado
+        </p>
         <button
+          type="button"
           onClick={() => navigate('/')}
-          className="mt-4 text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400"
+          className="mt-4 inline-flex rounded-full bg-[#1D9BF0] px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1A8CD8]"
         >
           Volver al inicio
         </button>
@@ -234,193 +235,241 @@ export default function Profile() {
   const online = isUserOnline(profile.id);
 
   return (
-    <div>
-      {!isOwnProfile && (
-        <div className="border-b border-slate-200/80 px-4 py-3 dark:border-zinc-800/80 sm:px-5">
+    <div className="bg-white dark:bg-black">
+      {/* Cabecera sticky estilo X */}
+      <div className="sticky top-14 z-30 flex items-center gap-3 border-b border-[#EFF3F4] bg-white/80 px-4 py-2.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
+        {!isOwnProfile && (
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+            className="flex h-8 w-8 shrink-0 touch-manipulation select-none items-center justify-center rounded-full text-[#0F1419] transition-colors active:scale-90 hover:bg-[#0F1419]/[0.08] dark:text-[#E7E9EA] dark:hover:bg-[#E7E9EA]/[0.1]"
+            aria-label="Volver"
           >
-            <ArrowLeft size={16} />
-            Volver
+            <ArrowLeft size={19} />
           </button>
+        )}
+        <div className="min-w-0">
+          <h2 className="truncate text-[17px] font-bold leading-tight text-[#0F1419] dark:text-[#E7E9EA]">
+            {profile.full_name}
+          </h2>
+          <p className="text-xs text-[#536471] dark:text-[#71767B]">
+            {posts.length} {posts.length === 1 ? 'publicación' : 'publicaciones'}
+          </p>
         </div>
-      )}
+      </div>
 
-      {/* Cabecera del perfil */}
-      <div className="border-b border-slate-200/80 bg-white px-4 py-5 dark:border-zinc-800/80 dark:bg-[#101010] sm:px-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="relative shrink-0">
-              <Avatar
-                src={profile.avatar_url}
-                name={profile.full_name}
-                sizeClass="h-16 w-16"
-                textClass="text-lg"
-                className="border border-slate-200 dark:border-zinc-700"
+      {/* Banner superior estilo X */}
+      <div className="h-28 w-full bg-[#CFD9DE]/70 dark:bg-[#16181C] sm:h-36" />
+
+      {/* Cabecera del perfil con avatar solapado */}
+      <div className="border-b border-[#EFF3F4] bg-white px-4 pb-4 dark:border-[#2F3336] dark:bg-black sm:px-5">
+        <div className="flex items-end justify-between gap-3">
+          <div className="relative -mt-10 shrink-0 sm:-mt-12">
+            <Avatar
+              src={profile.avatar_url}
+              name={profile.full_name}
+              sizeClass="h-20 w-20 sm:h-24 sm:w-24"
+              textClass="text-xl"
+              className="ring-4 ring-white dark:ring-black"
+            />
+            {online && (
+              <span
+                className="absolute bottom-1 right-1 h-4 w-4 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-black"
+                title="En línea"
               />
-              {online && (
-                <span
-                  className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#101010]"
-                  title="En línea"
-                />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-lg font-bold text-slate-900 dark:text-zinc-100">
-                  {profile.full_name}
-                </h2>
-                {online && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    En línea
-                  </span>
-                )}
-              </div>
-              <p className="truncate text-sm text-slate-500 dark:text-zinc-400">@{profile.username}</p>
-            </div>
+            )}
           </div>
 
-          {isOwnProfile ? (
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="rounded-full border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                title={isDark ? 'Modo claro' : 'Modo oscuro'}
-              >
-                {isDark ? <Sun size={15} /> : <Moon size={15} />}
-              </button>
-              <button
-                onClick={() => setShowEditModal(true)}
-                className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-              >
-                <Edit3 size={14} />
-                Editar Perfil
-              </button>
-            </div>
-          ) : (
-            user &&
-            profile.id !== user.id && (
-              <button
-                type="button"
-                onClick={handleSendMessage}
-                disabled={startingDm}
-                className="flex shrink-0 touch-manipulation select-none items-center gap-1.5 rounded-full bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
-              >
-                <MessageCircle size={15} />
-                <span>{startingDm ? 'Abriendo...' : 'Enviar mensaje'}</span>
-              </button>
-            )
-          )}
+          <div className="flex shrink-0 items-center gap-2 pt-3">
+            {isOwnProfile ? (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="touch-manipulation select-none rounded-full border border-[#CFD9DE] p-2 text-[#0F1419] transition-colors active:scale-90 hover:bg-[#0F1419]/[0.08] dark:border-[#536471] dark:text-[#E7E9EA] dark:hover:bg-[#E7E9EA]/[0.1]"
+                  aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                  title={isDark ? 'Modo claro' : 'Modo oscuro'}
+                >
+                  {isDark ? <Sun size={16} /> : <Moon size={16} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEditModal(true)}
+                  className="flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-[#CFD9DE] px-4 py-1.5 text-sm font-bold text-[#0F1419] transition-colors active:scale-95 hover:bg-[#0F1419]/[0.08] dark:border-[#536471] dark:text-[#E7E9EA] dark:hover:bg-[#E7E9EA]/[0.1]"
+                >
+                  <Edit3 size={14} />
+                  Editar perfil
+                </button>
+              </>
+            ) : (
+              user &&
+              profile.id !== user.id && (
+                <button
+                  type="button"
+                  onClick={handleSendMessage}
+                  disabled={startingDm}
+                  className="flex shrink-0 touch-manipulation select-none items-center gap-1.5 rounded-full bg-[#1D9BF0] px-4 py-2 text-xs font-bold text-white transition-all duration-150 active:scale-95 hover:bg-[#1A8CD8] disabled:opacity-50"
+                >
+                  <MessageCircle size={15} />
+                  <span>{startingDm ? 'Abriendo...' : 'Enviar mensaje'}</span>
+                </button>
+              )
+            )}
+          </div>
+        </div>
+
+        {/* Nombre, @usuario y estado */}
+        <div className="mt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="truncate text-xl font-extrabold leading-tight text-[#0F1419] dark:text-[#E7E9EA]">
+              {profile.full_name}
+            </h1>
+            {online && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                En línea
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-[#536471] dark:text-[#71767B]">@{profile.username}</p>
         </div>
 
         {dmError && (
-          <p className="mt-2.5 animate-micro-fade-up rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          <p className="mt-2.5 animate-micro-fade-up rounded-xl border border-[#F91880]/30 bg-[#F91880]/10 px-3 py-2 text-xs text-[#F91880]">
             {dmError}
           </p>
         )}
 
         {/* Biografía */}
         {profile.bio && (
-          <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">{profile.bio}</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#0F1419] dark:text-[#E7E9EA]">
+            {profile.bio}
+          </p>
         )}
 
         {/* Detalles del estudiante */}
-        <div className="mt-4 space-y-1.5">
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-zinc-300">
-            <BookOpen size={15} className="shrink-0 text-[#0B2545] dark:text-blue-400" />
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#536471] dark:text-[#71767B]">
+          <span className="flex items-center gap-1.5">
+            <BookOpen size={14} className="shrink-0 text-[#536471] dark:text-[#71767B]" />
             <span>{profile.career}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 dark:text-zinc-300">
-            <span className="flex items-center gap-2">
-              <GraduationCap size={15} className="shrink-0 text-[#0B2545] dark:text-blue-400" />
-              <span>{formatSemester(profile.semester)}</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <GraduationCap size={14} className="shrink-0 text-[#536471] dark:text-[#71767B]" />
+            <span>{formatSemester(profile.semester)}</span>
+          </span>
+          {profile.shift && (
+            <span className="flex items-center gap-1.5">
+              <Clock size={14} className="shrink-0 text-[#536471] dark:text-[#71767B]" />
+              <span>Turno {profile.shift}</span>
             </span>
-            {profile.shift && (
-              <span className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-300">
-                <Clock size={14} className="shrink-0 text-amber-500 dark:text-amber-400" />
-                <span>Turno {profile.shift}</span>
-              </span>
-            )}
-          </div>
+          )}
           {isOwnProfile && user?.email && (
-            <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-zinc-300">
-              <Mail size={15} className="shrink-0 text-[#0B2545] dark:text-blue-400" />
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Mail size={14} className="shrink-0 text-[#536471] dark:text-[#71767B]" />
               <span className="truncate">{user.email}</span>
-            </div>
+            </span>
           )}
         </div>
 
         {/* Opción fija para instalar la PWA desde el perfil propio */}
-        {isOwnProfile && <InstallPWAButton variant="profile" className="mt-4" />}
+        {isOwnProfile && <InstallPWAButton variant="profile" className="mt-3.5" />}
 
         {/* Botón de WhatsApp si tiene teléfono registrado */}
         {whatsappUrl && (
-          <div className="mt-4">
+          <div className="mt-3.5">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 dark:border dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
             >
-              <MessageSquare size={15} />
+              <MessageSquare size={14} />
               <span>Contactar por WhatsApp</span>
             </a>
           </div>
         )}
 
-        {/* Estadísticas: Publicaciones y Likes recibidos */}
-        <div className="mt-4 flex items-center gap-6 border-t border-slate-100 pt-3 dark:border-zinc-800/80">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-bold text-[#0B2545] dark:text-zinc-100">{posts.length}</span>
-            <span className="text-xs text-slate-500 dark:text-zinc-400">
+        {/* Estadísticas estilo X */}
+        <div className="mt-3.5 flex items-center gap-5 text-sm">
+          <div className="flex items-baseline gap-1">
+            <span className="font-bold text-[#0F1419] dark:text-[#E7E9EA]">{posts.length}</span>
+            <span className="text-[#536471] dark:text-[#71767B]">
               {posts.length === 1 ? 'publicación' : 'publicaciones'}
             </span>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-bold text-amber-600 dark:text-amber-400">{totalLikesReceived}</span>
-            <span className="text-xs text-slate-500 dark:text-zinc-400">
+          <div className="flex items-baseline gap-1">
+            <span className="font-bold text-[#0F1419] dark:text-[#E7E9EA]">
+              {totalLikesReceived}
+            </span>
+            <span className="text-[#536471] dark:text-[#71767B]">
               {totalLikesReceived === 1 ? 'like recibido' : 'likes recibidos'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Pestañas si es perfil propio, o título simple si es perfil ajeno */}
+      {/* Pestañas estilo X con indicador azul inferior */}
       {isOwnProfile ? (
-        <div className="grid grid-cols-2 border-b border-slate-200/80 bg-white dark:border-zinc-800/80 dark:bg-[#101010]">
+        <div className="grid grid-cols-2 border-b border-[#EFF3F4] bg-white dark:border-[#2F3336] dark:bg-black">
           <button
             type="button"
             onClick={() => setActiveTab('posts')}
-            className={`flex items-center justify-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition-colors ${
-              activeTab === 'posts'
-                ? 'border-[#0B2545] text-[#0B2545] dark:border-zinc-100 dark:text-zinc-100'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-            }`}
+            className="relative flex touch-manipulation select-none items-center justify-center gap-1.5 py-3.5 text-sm transition-colors hover:bg-[#0F1419]/[0.05] dark:hover:bg-white/[0.06]"
           >
-            <LayoutGrid size={14} />
-            <span>Mis publicaciones</span>
+            <LayoutGrid
+              size={15}
+              className={
+                activeTab === 'posts'
+                  ? 'text-[#0F1419] dark:text-[#E7E9EA]'
+                  : 'text-[#536471] dark:text-[#71767B]'
+              }
+            />
+            <span
+              className={
+                activeTab === 'posts'
+                  ? 'font-bold text-[#0F1419] dark:text-[#E7E9EA]'
+                  : 'font-medium text-[#536471] dark:text-[#71767B]'
+              }
+            >
+              Publicaciones
+            </span>
+            {activeTab === 'posts' && (
+              <span className="absolute bottom-0 left-1/2 h-[3px] w-16 -translate-x-1/2 rounded-full bg-[#1D9BF0]" />
+            )}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('saved')}
-            className={`flex items-center justify-center gap-1.5 border-b-2 py-3 text-xs font-semibold transition-colors ${
-              activeTab === 'saved'
-                ? 'border-[#0B2545] text-[#0B2545] dark:border-zinc-100 dark:text-zinc-100'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-            }`}
+            className="relative flex touch-manipulation select-none items-center justify-center gap-1.5 py-3.5 text-sm transition-colors hover:bg-[#0F1419]/[0.05] dark:hover:bg-white/[0.06]"
           >
-            <Bookmark size={14} />
-            <span>Guardados</span>
+            <Bookmark
+              size={15}
+              className={
+                activeTab === 'saved'
+                  ? 'text-[#0F1419] dark:text-[#E7E9EA]'
+                  : 'text-[#536471] dark:text-[#71767B]'
+              }
+            />
+            <span
+              className={
+                activeTab === 'saved'
+                  ? 'font-bold text-[#0F1419] dark:text-[#E7E9EA]'
+                  : 'font-medium text-[#536471] dark:text-[#71767B]'
+              }
+            >
+              Guardados
+            </span>
+            {activeTab === 'saved' && (
+              <span className="absolute bottom-0 left-1/2 h-[3px] w-16 -translate-x-1/2 rounded-full bg-[#1D9BF0]" />
+            )}
           </button>
         </div>
       ) : (
-        <h3 className="border-b border-slate-200/80 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-zinc-800/80 dark:text-zinc-400 sm:px-5">
-          Publicaciones de {profile.full_name}
-        </h3>
+        <div className="border-b border-[#EFF3F4] px-4 py-3 dark:border-[#2F3336] sm:px-5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#536471] dark:text-[#71767B]">
+            Publicaciones de {profile.full_name}
+          </h3>
+        </div>
       )}
 
       {/* Contenido de la pestaña activa */}
@@ -428,14 +477,17 @@ export default function Profile() {
         loadingSaved ? (
           <PostSkeleton count={2} />
         ) : savedPosts.length === 0 ? (
-          <div className="px-4 py-12 text-center sm:px-5">
-            <Bookmark size={28} className="mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-            <p className="text-sm text-slate-400 dark:text-zinc-500">
-              Aún no has guardado ninguna publicación o apunte.
+          <div className="px-6 py-14 text-center">
+            <Bookmark size={30} className="mx-auto mb-2.5 text-[#536471]/60 dark:text-[#71767B]/60" />
+            <p className="text-sm font-bold text-[#0F1419] dark:text-[#E7E9EA]">
+              Sin elementos guardados
+            </p>
+            <p className="mt-1 text-xs text-[#536471] dark:text-[#71767B]">
+              Guarda apuntes o publicaciones para tenerlos siempre a mano.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-200/80 dark:divide-zinc-800/80">
+          <div className="divide-y divide-[#EFF3F4] dark:divide-[#2F3336]">
             {savedPosts.map((post) => (
               <PostCard
                 key={post.id}
@@ -450,14 +502,14 @@ export default function Profile() {
       ) : loadingPosts ? (
         <PostSkeleton count={2} />
       ) : posts.length === 0 ? (
-        <div className="px-4 py-12 text-center sm:px-5">
-          <FileText size={28} className="mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-          <p className="text-sm text-slate-400 dark:text-zinc-500">
-            {isOwnProfile ? 'Aún no has publicado nada' : 'Este estudiante aún no tiene publicaciones'}
+        <div className="px-6 py-14 text-center">
+          <FileText size={30} className="mx-auto mb-2.5 text-[#536471]/60 dark:text-[#71767B]/60" />
+          <p className="text-sm font-bold text-[#0F1419] dark:text-[#E7E9EA]">
+            {isOwnProfile ? 'Aún no has publicado nada' : 'Sin publicaciones todavía'}
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-200/80 dark:divide-zinc-800/80">
+        <div className="divide-y divide-[#EFF3F4] dark:divide-[#2F3336]">
           {posts.map((post) => (
             <PostCard
               key={post.id}

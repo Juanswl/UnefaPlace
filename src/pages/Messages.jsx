@@ -163,16 +163,16 @@ export default function Messages() {
   );
 
   return (
-    <div>
-      {/* Cabecera */}
-      <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3.5 dark:border-zinc-800/80 sm:px-5">
+    <div className="bg-white dark:bg-black">
+      {/* Cabecera sticky estilo X */}
+      <div className="sticky top-14 z-30 flex items-center justify-between border-b border-[#EFF3F4] bg-white/80 px-4 py-3.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
         <div className="flex items-center gap-2">
-          <MessageCircle size={19} className="text-[#0B2545] dark:text-zinc-100" />
-          <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-100">Mensajes</h2>
+          <MessageCircle size={19} className="text-[#0F1419] dark:text-[#E7E9EA]" />
+          <h2 className="text-[17px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">Mensajes</h2>
           {totalUnread > 0 && (
             <span
               key={totalUnread}
-              className="animate-micro-pop rounded-full bg-[#0B2545] px-2 py-0.5 text-[11px] font-bold text-white dark:bg-blue-600"
+              className="animate-micro-pop rounded-full bg-[#1D9BF0] px-2 py-0.5 text-[11px] font-bold text-white"
             >
               {totalUnread}
             </span>
@@ -180,28 +180,28 @@ export default function Messages() {
         </div>
       </div>
 
-      {/* Buscador de conversaciones y nuevos destinatarios */}
-      <div className="border-b border-slate-200/80 px-4 py-3 dark:border-zinc-800/80 sm:px-5">
+      {/* Buscador pill de conversaciones y nuevos destinatarios */}
+      <div className="border-b border-[#EFF3F4] px-4 py-2.5 dark:border-[#2F3336] sm:px-5">
         <div className="relative">
           <Search
             size={16}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#536471] dark:text-[#71767B]"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar chat o escribir nombre / @usuario..."
-            className="w-full rounded-full border border-slate-200/90 bg-slate-50 py-2 pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-blue-400 focus:bg-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-blue-500 dark:focus:bg-zinc-900"
+            placeholder="Buscar Mensajes Directos"
+            className="w-full rounded-full border border-transparent bg-[#EFF3F4] py-2 pl-10 pr-9 text-sm text-[#0F1419] placeholder:text-[#536471] outline-none transition-colors focus:border-[#1D9BF0] focus:bg-white dark:bg-[#202327] dark:text-[#E7E9EA] dark:placeholder:text-[#71767B] dark:focus:border-[#1D9BF0] dark:focus:bg-black"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 touch-manipulation select-none rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 touch-manipulation select-none rounded-full bg-[#1D9BF0] p-1 text-white transition-opacity hover:opacity-90"
               aria-label="Limpiar búsqueda"
             >
-              <X size={15} />
+              <X size={12} />
             </button>
           )}
         </div>
@@ -209,7 +209,7 @@ export default function Messages() {
 
       {/* Error inline */}
       {error && (
-        <div className="flex animate-micro-fade-up items-center justify-between gap-3 border-b border-red-200/80 bg-red-50/80 px-4 py-2.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 sm:px-5">
+        <div className="flex animate-micro-fade-up items-center justify-between gap-3 border-b border-[#F91880]/30 bg-[#F91880]/10 px-4 py-2.5 text-xs text-[#F91880] sm:px-5">
           <span className="flex items-center gap-2">
             <AlertCircle size={15} className="shrink-0" />
             <span>{error}</span>
@@ -217,7 +217,7 @@ export default function Messages() {
           <button
             type="button"
             onClick={() => fetchConversations()}
-            className="inline-flex shrink-0 touch-manipulation select-none items-center gap-1 rounded-full bg-white px-2.5 py-1 font-semibold text-red-700 transition-transform active:scale-95 dark:bg-red-950 dark:text-red-200"
+            className="inline-flex shrink-0 touch-manipulation select-none items-center gap-1 rounded-full bg-[#F91880] px-2.5 py-1 font-bold text-white transition-transform active:scale-95"
           >
             <RefreshCw size={12} />
             Reintentar
@@ -227,16 +227,16 @@ export default function Messages() {
 
       {/* Resultados de estudiantes para iniciar un chat nuevo */}
       {searchQuery.trim().length >= 2 && (searchingUsers || newChatSuggestions.length > 0) && (
-        <div className="border-b border-slate-200/80 bg-slate-50/50 dark:border-zinc-800/80 dark:bg-zinc-900/30">
-          <p className="px-4 pb-1.5 pt-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 sm:px-5">
+        <div className="border-b border-[#EFF3F4] bg-[#F7F9F9]/70 dark:border-[#2F3336] dark:bg-[#16181C]/40">
+          <p className="px-4 pb-1.5 pt-2.5 text-[11px] font-bold uppercase tracking-wider text-[#536471] dark:text-[#71767B] sm:px-5">
             Iniciar conversación
           </p>
           {searchingUsers ? (
-            <div className="px-4 py-3 text-xs text-slate-400 dark:text-zinc-500 sm:px-5">
+            <div className="px-4 py-3 text-xs text-[#536471] dark:text-[#71767B] sm:px-5">
               Buscando estudiantes...
             </div>
           ) : (
-            <div className="divide-y divide-slate-200/60 dark:divide-zinc-800/60">
+            <div className="divide-y divide-[#EFF3F4] dark:divide-[#2F3336]">
               {newChatSuggestions.map((student) => {
                 const online = isUserOnline(student.id);
                 const isStarting = startingUserId === student.id;
@@ -246,7 +246,7 @@ export default function Messages() {
                     type="button"
                     disabled={Boolean(startingUserId)}
                     onClick={() => handleOpenOrStartChat(student.id)}
-                    className="flex w-full touch-manipulation select-none items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-100/70 active:bg-slate-100 disabled:opacity-60 dark:hover:bg-zinc-800/60 sm:px-5"
+                    className="flex w-full touch-manipulation select-none items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#0F1419]/[0.03] disabled:opacity-60 dark:hover:bg-white/[0.03] sm:px-5"
                   >
                     <div className="relative shrink-0">
                       <Avatar
@@ -257,20 +257,20 @@ export default function Messages() {
                       />
                       {online && (
                         <span
-                          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#101010]"
+                          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-black"
                           title="En línea"
                         />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                      <p className="truncate text-sm font-bold text-[#0F1419] dark:text-[#E7E9EA]">
                         {student.full_name}
                       </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-zinc-400">
+                      <p className="truncate text-xs text-[#536471] dark:text-[#71767B]">
                         @{student.username} · {student.career} · {formatSemester(student.semester)}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] dark:border-zinc-700 dark:text-blue-400">
+                    <span className="shrink-0 rounded-full border border-[#CFD9DE] px-3 py-1 text-[11px] font-bold text-[#1D9BF0] dark:border-[#2F3336]">
                       {isStarting ? 'Abriendo...' : 'Chatear'}
                     </span>
                   </button>
@@ -283,36 +283,36 @@ export default function Messages() {
 
       {/* Lista de conversaciones */}
       {loading ? (
-        <div className="divide-y divide-slate-200/80 dark:divide-zinc-800/80">
+        <div className="divide-y divide-[#EFF3F4] dark:divide-[#2F3336]">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="flex animate-pulse items-center gap-3 px-4 py-3.5 sm:px-5">
-              <div className="h-11 w-11 shrink-0 rounded-full bg-slate-200 dark:bg-zinc-800" />
+              <div className="h-11 w-11 shrink-0 rounded-full bg-[#EFF3F4] dark:bg-[#2F3336]" />
               <div className="flex-1 space-y-2">
                 <div className="flex items-center justify-between gap-4">
-                  <div className="h-3.5 w-1/3 rounded bg-slate-200 dark:bg-zinc-800" />
-                  <div className="h-2.5 w-12 rounded bg-slate-100 dark:bg-zinc-800/60" />
+                  <div className="h-3.5 w-1/3 rounded-full bg-[#EFF3F4] dark:bg-[#2F3336]" />
+                  <div className="h-2.5 w-12 rounded-full bg-[#EFF3F4]/80 dark:bg-[#16181C]" />
                 </div>
-                <div className="h-3 w-3/4 rounded bg-slate-100 dark:bg-zinc-800/60" />
+                <div className="h-3 w-3/4 rounded-full bg-[#EFF3F4]/80 dark:bg-[#16181C]" />
               </div>
             </div>
           ))}
         </div>
       ) : filteredConversations.length === 0 ? (
-        <div className="px-4 py-14 text-center sm:px-5">
-          <MessageCircle size={32} className="mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-          <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
+        <div className="px-6 py-16 text-center">
+          <MessageCircle size={32} className="mx-auto mb-2.5 text-[#536471]/60 dark:text-[#71767B]/60" />
+          <p className="text-[15px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">
             {searchQuery.trim()
               ? 'No hay conversaciones que coincidan'
-              : 'Aún no tienes mensajes directos'}
+              : 'Te damos la bienvenida a tus mensajes'}
           </p>
-          <p className="mt-1 text-xs text-slate-400 dark:text-zinc-500">
+          <p className="mt-1 text-xs text-[#536471] dark:text-[#71767B]">
             {searchQuery.trim()
               ? 'Prueba buscando otro nombre o @usuario arriba.'
               : 'Busca a un compañero arriba o pulsa "Enviar mensaje" desde un perfil o publicación.'}
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-200/80 bg-white dark:divide-zinc-800/80 dark:bg-[#101010]">
+        <div className="divide-y divide-[#EFF3F4] bg-white dark:divide-[#2F3336] dark:bg-black">
           {filteredConversations.map((conv) => {
             const other = conv.otherUser;
             const online = isUserOnline(conv.otherUserId);
@@ -324,8 +324,8 @@ export default function Messages() {
                 key={conv.id}
                 type="button"
                 onClick={() => navigate(`/messages/${conv.id}`)}
-                className={`flex w-full animate-micro-fade-up touch-manipulation select-none items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 active:bg-slate-100/80 dark:hover:bg-zinc-900/70 dark:active:bg-zinc-900 sm:px-5 ${
-                  hasUnread ? 'bg-blue-50/35 dark:bg-blue-950/20' : ''
+                className={`flex w-full animate-micro-fade-up touch-manipulation select-none items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#0F1419]/[0.03] dark:hover:bg-white/[0.03] sm:px-5 ${
+                  hasUnread ? 'bg-[#1D9BF0]/[0.05]' : ''
                 }`}
               >
                 <div className="relative shrink-0">
@@ -337,7 +337,7 @@ export default function Messages() {
                   />
                   {online && (
                     <span
-                      className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#101010]"
+                      className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-black"
                       title="En línea"
                     />
                   )}
@@ -345,20 +345,21 @@ export default function Messages() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p
-                      className={`truncate text-sm ${
-                        hasUnread
-                          ? 'font-bold text-slate-900 dark:text-zinc-50'
-                          : 'font-semibold text-slate-900 dark:text-zinc-100'
-                      }`}
-                    >
-                      {other?.full_name || 'Estudiante UNEFA'}
-                    </p>
+                    <div className="flex min-w-0 items-baseline gap-1.5">
+                      <p className="truncate text-[15px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">
+                        {other?.full_name || 'Estudiante UNEFA'}
+                      </p>
+                      {other?.username && (
+                        <span className="hidden truncate text-xs text-[#536471] dark:text-[#71767B] sm:inline">
+                          @{other.username}
+                        </span>
+                      )}
+                    </div>
                     <span
-                      className={`shrink-0 text-[11px] ${
+                      className={`shrink-0 text-xs ${
                         hasUnread
-                          ? 'font-semibold text-[#0B2545] dark:text-blue-400'
-                          : 'text-slate-400 dark:text-zinc-500'
+                          ? 'font-semibold text-[#1D9BF0]'
+                          : 'text-[#536471] dark:text-[#71767B]'
                       }`}
                     >
                       {timestamp}
@@ -367,10 +368,10 @@ export default function Messages() {
 
                   <div className="mt-0.5 flex items-center justify-between gap-2">
                     <p
-                      className={`truncate text-xs ${
+                      className={`truncate text-sm ${
                         hasUnread
-                          ? 'font-medium text-slate-800 dark:text-zinc-200'
-                          : 'text-slate-500 dark:text-zinc-400'
+                          ? 'font-semibold text-[#0F1419] dark:text-[#E7E9EA]'
+                          : 'text-[#536471] dark:text-[#71767B]'
                       }`}
                     >
                       {conv.last_message_preview || 'Conversación iniciada'}
@@ -379,7 +380,7 @@ export default function Messages() {
                     {hasUnread && (
                       <span
                         key={conv.unreadCount}
-                        className="inline-flex h-5 min-w-5 shrink-0 animate-micro-pop items-center justify-center rounded-full bg-[#0B2545] px-1.5 text-[11px] font-bold text-white dark:bg-blue-600"
+                        className="inline-flex h-5 min-w-5 shrink-0 animate-micro-pop items-center justify-center rounded-full bg-[#1D9BF0] px-1.5 text-[11px] font-bold text-white"
                       >
                         {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
                       </span>

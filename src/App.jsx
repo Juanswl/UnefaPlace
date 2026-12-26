@@ -36,7 +36,7 @@ function AuthLayout({
 
   return (
     <div
-      className={`bg-white text-slate-900 dark:bg-[#0A0A0A] dark:text-zinc-100 lg:bg-slate-50/50 dark:lg:bg-[#0A0A0A] ${
+      className={`bg-white text-[#0F1419] dark:bg-black dark:text-[#E7E9EA] ${
         isChatRoute ? 'h-dvh overflow-hidden' : 'min-h-screen'
       }`}
     >
@@ -52,7 +52,7 @@ function AuthLayout({
         <Sidebar onCreatePost={onCreatePost} onExplore={onExplore} />
 
         <main
-          className={`mx-auto w-full max-w-lg bg-white dark:bg-[#101010] lg:mx-0 lg:max-w-2xl lg:flex-1 lg:border-x lg:border-slate-200/80 dark:lg:border-zinc-800/80 ${
+          className={`mx-auto w-full max-w-lg bg-white dark:bg-black lg:mx-0 lg:max-w-[600px] lg:flex-1 lg:border-x lg:border-[#EFF3F4] dark:lg:border-[#2F3336] ${
             isChatRoute
               ? 'h-dvh overflow-hidden p-0'
               : 'pb-20 pt-[4.5rem] lg:py-0'
@@ -86,9 +86,9 @@ function ProtectedRoute({ children, ...layoutProps }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white dark:bg-[#0A0A0A]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-900 border-t-transparent dark:border-blue-500 dark:border-t-transparent" />
-        <span className="animate-pulse text-xs font-medium tracking-wide text-slate-500 dark:text-zinc-400">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white dark:bg-black">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#1D9BF0] border-t-transparent" />
+        <span className="animate-pulse text-xs font-medium tracking-wide text-[#536471] dark:text-[#71767B]">
           UnefaPlace
         </span>
       </div>

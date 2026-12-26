@@ -79,21 +79,21 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm animate-micro-fade-up rounded-2xl border border-slate-200/90 bg-white p-5 text-slate-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+        className="w-full max-w-sm animate-micro-fade-up rounded-2xl border border-[#EFF3F4] bg-white p-5 text-[#0F1419] dark:border-[#2F3336] dark:bg-black dark:text-[#E7E9EA]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0B2545] dark:bg-blue-950/60 dark:text-blue-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D9BF0]/10 text-[#1D9BF0]">
               <Smartphone size={18} />
             </span>
             <div>
               <h3
                 id="ios-pwa-install-title"
-                className="text-sm font-bold text-slate-900 dark:text-zinc-100"
+                className="text-sm font-bold text-[#0F1419] dark:text-[#E7E9EA]"
               >
                 Instalar UnefaPlace en iOS
               </h3>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
+              <p className="text-xs text-[#536471] dark:text-[#71767B]">
                 Agrégala a tu pantalla de inicio en 2 pasos
               </p>
             </div>
@@ -101,31 +101,31 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
           <button
             type="button"
             onClick={() => setShowIOSModal(false)}
-            className="touch-manipulation select-none rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="touch-manipulation select-none rounded-full p-1.5 text-[#536471] transition-colors hover:bg-[#0F1419]/[0.08] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:bg-[#E7E9EA]/[0.1] dark:hover:text-[#E7E9EA]"
             aria-label="Cerrar instrucciones"
           >
             <X size={16} />
           </button>
         </div>
 
-        <ol className="mt-4 space-y-2.5 text-xs text-slate-700 dark:text-zinc-300">
-          <li className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-[11px] font-bold text-white dark:bg-blue-600">
+        <ol className="mt-4 space-y-2.5 text-xs text-[#0F1419] dark:text-[#E7E9EA]">
+          <li className="flex items-center gap-2.5 rounded-xl border border-[#EFF3F4] bg-[#F7F9F9] px-3 py-2.5 dark:border-[#2F3336] dark:bg-[#16181C]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D9BF0] text-[11px] font-bold text-white">
               1
             </span>
             <span className="flex items-center gap-1.5">
               Toca el botón <strong className="font-semibold">Compartir</strong>
-              <Share size={14} className="inline shrink-0 text-[#0B2545] dark:text-blue-400" />
+              <Share size={14} className="inline shrink-0 text-[#1D9BF0]" />
               en Safari.
             </span>
           </li>
-          <li className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-[11px] font-bold text-white dark:bg-blue-600">
+          <li className="flex items-center gap-2.5 rounded-xl border border-[#EFF3F4] bg-[#F7F9F9] px-3 py-2.5 dark:border-[#2F3336] dark:bg-[#16181C]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D9BF0] text-[11px] font-bold text-white">
               2
             </span>
             <span className="flex items-center gap-1.5">
               Elige <strong className="font-semibold">Agregar a pantalla de inicio</strong>
-              <PlusSquare size={14} className="inline shrink-0 text-[#0B2545] dark:text-blue-400" />.
+              <PlusSquare size={14} className="inline shrink-0 text-[#1D9BF0]" />.
             </span>
           </li>
         </ol>
@@ -133,7 +133,7 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
         <button
           type="button"
           onClick={() => setShowIOSModal(false)}
-          className="mt-4 w-full touch-manipulation select-none rounded-full bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white transition-all duration-150 active:scale-[0.98] hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
+          className="mt-4 w-full touch-manipulation select-none rounded-full bg-[#1D9BF0] px-4 py-2 text-xs font-bold text-white transition-all duration-150 active:scale-[0.98] hover:bg-[#1A8CD8]"
         >
           Entendido
         </button>
@@ -148,9 +148,9 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
           type="button"
           onClick={handleInstallClick}
           disabled={installing}
-          className={`flex w-full touch-manipulation select-none items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-left text-[15px] font-semibold text-slate-600 transition-all duration-150 active:scale-[0.98] hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100 ${className}`}
+          className={`inline-flex w-fit max-w-full touch-manipulation select-none items-center gap-4 rounded-full px-4 py-3 text-left text-[18px] leading-none font-normal text-[#0F1419] transition-colors duration-150 active:scale-[0.98] hover:bg-[#0F1419]/[0.08] disabled:opacity-50 dark:text-[#E7E9EA] dark:hover:bg-[#E7E9EA]/[0.1] ${className}`}
         >
-          <Download size={20} strokeWidth={1.9} />
+          <Download size={23} strokeWidth={1.8} />
           <span>{installing ? 'Instalando...' : 'Instalar app'}</span>
         </button>
         {iosInstructionsModal}
@@ -165,9 +165,9 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
           type="button"
           onClick={handleInstallClick}
           disabled={installing}
-          className={`inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-[#0B2545] transition-all duration-150 active:scale-95 hover:bg-slate-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-blue-400 dark:hover:bg-zinc-800 ${className}`}
+          className={`inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-[#CFD9DE] bg-transparent px-3.5 py-1.5 text-xs font-bold text-[#0F1419] transition-colors duration-150 active:scale-95 hover:bg-[#0F1419]/[0.08] disabled:opacity-50 dark:border-[#536471] dark:text-[#E7E9EA] dark:hover:bg-[#E7E9EA]/[0.1] ${className}`}
         >
-          <Download size={14} />
+          <Download size={14} className="text-[#1D9BF0]" />
           <span>{installing ? 'Instalando...' : 'Instalar app'}</span>
         </button>
         {iosInstructionsModal}
@@ -179,17 +179,17 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
   return (
     <>
       <div
-        className={`flex animate-micro-fade-up items-center justify-between gap-2.5 border-b border-slate-200/80 bg-slate-50/90 px-4 py-2.5 dark:border-zinc-800/80 dark:bg-zinc-900/70 sm:px-5 ${className}`}
+        className={`flex animate-micro-fade-up items-center justify-between gap-2.5 border-b border-[#EFF3F4] bg-[#F7F9F9] px-4 py-2.5 dark:border-[#2F3336] dark:bg-[#16181C]/70 sm:px-5 ${className}`}
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0B2545] dark:bg-blue-950/60 dark:text-blue-400">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D9BF0]/10 text-[#1D9BF0]">
             <Smartphone size={16} />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
+            <p className="truncate text-xs font-bold text-[#0F1419] dark:text-[#E7E9EA]">
               Instala UnefaPlace
             </p>
-            <p className="truncate text-[11px] text-slate-500 dark:text-zinc-400">
+            <p className="truncate text-[11px] text-[#536471] dark:text-[#71767B]">
               Ábrela más rápido desde tu pantalla de inicio
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
             type="button"
             onClick={handleInstallClick}
             disabled={installing}
-            className="inline-flex touch-manipulation select-none items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="inline-flex touch-manipulation select-none items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1D9BF0] px-3.5 py-1.5 text-xs font-bold text-white transition-all duration-150 active:scale-95 hover:bg-[#1A8CD8] disabled:opacity-50"
           >
             <Download size={13} />
             <span>{installing ? 'Instalando...' : 'Instalar app'}</span>
@@ -208,7 +208,7 @@ export default function InstallPWAButton({ variant = 'banner', className = '' })
           <button
             type="button"
             onClick={handleDismissBanner}
-            className="touch-manipulation select-none rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="touch-manipulation select-none rounded-full p-1.5 text-[#536471] transition-colors hover:bg-[#0F1419]/[0.08] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:bg-[#E7E9EA]/[0.1] dark:hover:text-[#E7E9EA]"
             aria-label="Cerrar aviso de instalación"
             title="Cerrar"
           >

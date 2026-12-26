@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { createPost } from '../services/postService';
 import { uploadPostAttachment, validatePostAttachment } from '../services/storageService';
 import { formatFileSize } from '../utils/fileOptimizer';
+import Avatar from './Avatar';
 
 const categorias = ['Apuntes', 'Avisos', 'Mercado', 'Dudas'];
 const POST_COOLDOWN_MS = 15000; // 15 segundos entre publicaciones
@@ -117,140 +118,151 @@ export default function CreatePostModal({ isOpen, onClose, onPostCreated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-60 flex items-end justify-center sm:items-center sm:p-4">
-      {/* Overlay oscuro */}
+    <div className="fixed inset-0 z-60 flex items-end justify-center sm:items-start sm:pt-16 sm:px-4">
+      {/* Overlay estilo X */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-[#5B7083]/40 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
       />
 
-      {/* Panel del modal */}
-      <div className="relative max-h-[90vh] w-full animate-micro-fade-up overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl dark:border dark:border-zinc-800 dark:bg-zinc-900 sm:max-w-lg sm:rounded-2xl">
-        {/* Cabecera */}
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-100">Nueva publicación</h2>
+      {/* Panel composer estilo X */}
+      <div className="relative max-h-[90vh] w-full animate-micro-fade-up overflow-y-auto rounded-t-2xl border border-[#EFF3F4] bg-white dark:border-[#2F3336] dark:bg-black sm:max-w-xl sm:rounded-2xl">
+        {/* Cabecera minimalista */}
+        <div className="flex items-center justify-between border-b border-[#EFF3F4] px-3 py-2.5 dark:border-[#2F3336]">
           <button
             type="button"
             onClick={onClose}
-            className="touch-manipulation select-none rounded-full p-1.5 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="touch-manipulation select-none rounded-full p-2 text-[#0F1419] transition-colors duration-150 active:scale-90 hover:bg-[#0F1419]/[0.08] dark:text-[#E7E9EA] dark:hover:bg-[#E7E9EA]/[0.1]"
             aria-label="Cerrar"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#536471] dark:text-[#71767B]">
+            Nueva publicación
+          </span>
+          <span className="w-9" aria-hidden="true" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Textarea del contenido */}
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="¿Qué quieres compartir con la comunidad?"
-            rows={4}
-            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-blue-500 dark:focus:ring-blue-950"
-          />
+        <form onSubmit={handleSubmit} className="p-4">
+          <div className="flex items-start gap-3">
+            {/* Avatar a la izquierda */}
+            <Avatar
+              src={user?.avatar_url}
+              name={user?.full_name}
+              sizeClass="h-10 w-10"
+              textClass="text-xs"
+            />
 
-          {/* Selector de categoría */}
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-              Categoría
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {categorias.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(cat)}
-                  className={`touch-manipulation select-none rounded-full px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-95 ${
-                    category === cat
-                      ? 'bg-[#0B2545] text-white dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
-                  }`}
+            <div className="min-w-0 flex-1 space-y-3">
+              {/* Textarea sin bordes rígidos */}
+              <textarea
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="¿Qué está pasando en la UNEFA?"
+                rows={4}
+                className="w-full resize-none border-0 bg-transparent px-0 py-1 text-[18px] leading-snug text-[#0F1419] placeholder:text-[#536471] outline-none dark:bg-transparent dark:text-[#E7E9EA] dark:placeholder:text-[#71767B]"
+              />
+
+              {/* Selector de categoría compacto */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {categorias.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategory(cat)}
+                    className={`touch-manipulation select-none rounded-full px-3 py-1 text-xs font-semibold transition-colors active:scale-95 ${
+                      category === cat
+                        ? 'bg-[#1D9BF0]/15 text-[#1D9BF0]'
+                        : 'border border-[#EFF3F4] text-[#536471] hover:bg-[#0F1419]/[0.05] dark:border-[#2F3336] dark:text-[#71767B] dark:hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              {/* Vista previa de PDF o Imagen */}
+              {attachmentFile && isPdf ? (
+                <div className="flex animate-micro-fade-up items-center justify-between gap-3 rounded-2xl border border-[#EFF3F4] bg-[#F7F9F9] p-3 dark:border-[#2F3336] dark:bg-[#16181C]">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F91880]/10 text-[#F91880]">
+                      <FileText size={20} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[#0F1419] dark:text-[#E7E9EA]">
+                        {attachmentFile.name}
+                      </p>
+                      <p className="text-xs text-[#536471] dark:text-[#71767B]">
+                        {formatFileSize(attachmentFile.size)}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRemoveAttachment}
+                    className="touch-manipulation select-none rounded-full p-1.5 text-[#536471] transition-colors active:scale-90 hover:bg-[#0F1419]/[0.08] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:bg-white/[0.1] dark:hover:text-[#E7E9EA]"
+                    aria-label="Quitar archivo"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              ) : (
+                imagePreview && (
+                  <div className="relative animate-micro-fade-up overflow-hidden rounded-2xl border border-[#EFF3F4] dark:border-[#2F3336]">
+                    <img
+                      src={imagePreview}
+                      alt="Vista previa"
+                      className="max-h-64 w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRemoveAttachment}
+                      className="absolute right-2.5 top-2.5 flex touch-manipulation select-none items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm transition-all duration-150 active:scale-95 hover:bg-black"
+                      aria-label="Quitar imagen"
+                    >
+                      <Trash2 size={13} />
+                      Quitar
+                    </button>
+                  </div>
+                )
+              )}
+
+              {/* Error */}
+              {error && (
+                <p className="animate-micro-fade-up text-xs font-medium text-[#F91880]">
+                  {error}
+                </p>
+              )}
+
+              {/* Barra inferior: Adjunto a la izquierda + Pill azul Publicar a la derecha */}
+              <div className="flex items-center justify-between gap-2 border-t border-[#EFF3F4] pt-3 dark:border-[#2F3336]">
+                <label
+                  className="inline-flex cursor-pointer touch-manipulation select-none items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1D9BF0] transition-colors active:scale-95 hover:bg-[#1D9BF0]/10"
+                  title="Adjuntar imagen o PDF (PDF máx. 5 MB)"
                 >
-                  {cat}
+                  <ImagePlus size={18} />
+                  <FileText size={16} />
+                  <span>Foto / PDF</span>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*,application/pdf"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={!content.trim() || loading}
+                  className="inline-flex touch-manipulation select-none items-center justify-center gap-1.5 rounded-full bg-[#1D9BF0] px-5 py-2 text-sm font-bold text-white transition-all duration-150 active:scale-95 hover:bg-[#1A8CD8] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Send size={15} />
+                  {loading ? statusText || 'Publicando...' : 'Publicar'}
                 </button>
-              ))}
+              </div>
             </div>
           </div>
-
-          {/* Selector de imagen o PDF con vista previa */}
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-              Adjuntar imagen o PDF (PDF máx. 5 MB)
-            </label>
-
-            {attachmentFile && isPdf ? (
-              <div className="flex animate-micro-fade-up items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
-                    <FileText size={20} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">
-                      {attachmentFile.name}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-zinc-400">
-                      {formatFileSize(attachmentFile.size)}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleRemoveAttachment}
-                  className="touch-manipulation select-none rounded-full p-1.5 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-slate-200 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                  aria-label="Quitar archivo"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            ) : imagePreview ? (
-              <div className="relative animate-micro-fade-up overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800">
-                <img
-                  src={imagePreview}
-                  alt="Vista previa"
-                  className="max-h-56 w-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={handleRemoveAttachment}
-                  className="absolute right-2 top-2 flex touch-manipulation select-none items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white transition-all duration-150 active:scale-95 hover:bg-black"
-                  aria-label="Quitar imagen"
-                >
-                  <Trash2 size={13} />
-                  Quitar
-                </button>
-              </div>
-            ) : (
-              <label className="flex cursor-pointer touch-manipulation select-none items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm font-medium text-slate-500 transition-all duration-150 active:scale-[0.99] hover:border-blue-400 hover:bg-blue-50/40 hover:text-blue-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-blue-500 dark:hover:bg-zinc-800 dark:hover:text-blue-400">
-                <ImagePlus size={18} />
-                <FileText size={16} />
-                <span>Foto / PDF</span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*,application/pdf"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
-              </label>
-            )}
-          </div>
-
-          {/* Error */}
-          {error && (
-            <p className="animate-micro-fade-up text-sm text-red-500 dark:text-red-400">
-              {error}
-            </p>
-          )}
-
-          {/* Botón de publicar */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full touch-manipulation select-none items-center justify-center gap-2 rounded-full bg-[#0B2545] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 active:scale-[0.98] hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
-          >
-            <Send size={16} />
-            {loading ? statusText || 'Publicando...' : 'Publicar'}
-          </button>
         </form>
       </div>
     </div>

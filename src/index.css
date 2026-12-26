@@ -11,24 +11,34 @@
     color-scheme: dark;
   }
 
+  body {
+    background-color: #ffffff;
+    color: #0f1419;
+  }
+
+  .dark body {
+    background-color: #000000;
+    color: #e7e9ea;
+  }
+
   .dark input,
   .dark textarea,
   .dark select {
-    background-color: #18181b;
-    color: #f4f4f5;
-    border-color: #3f3f46;
-    caret-color: #f4f4f5;
+    background-color: #16181c;
+    color: #e7e9ea;
+    border-color: #2f3336;
+    caret-color: #1d9bf0;
   }
 
   .dark input::placeholder,
   .dark textarea::placeholder {
-    color: #a1a1aa;
+    color: #71767b;
     opacity: 1;
   }
 
   .dark select option {
-    background-color: #18181b;
-    color: #f4f4f5;
+    background-color: #16181c;
+    color: #e7e9ea;
   }
 
   /* Evita fondo blanco/amarillo de autofill en Chrome/Edge en tema oscuro */
@@ -42,10 +52,10 @@
   .dark select:-webkit-autofill,
   .dark select:-webkit-autofill:hover,
   .dark select:-webkit-autofill:focus {
-    -webkit-text-fill-color: #f4f4f5 !important;
-    -webkit-box-shadow: 0 0 0px 1000px #27272a inset !important;
-    box-shadow: 0 0 0px 1000px #27272a inset !important;
-    caret-color: #f4f4f5;
+    -webkit-text-fill-color: #e7e9ea !important;
+    -webkit-box-shadow: 0 0 0px 1000px #16181c inset !important;
+    box-shadow: 0 0 0px 1000px #16181c inset !important;
+    caret-color: #1d9bf0;
     transition: background-color 5000s ease-in-out 0s;
   }
 }
