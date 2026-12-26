@@ -237,7 +237,7 @@ export default function Profile() {
   return (
     <div className="bg-white dark:bg-black">
       {/* Cabecera sticky estilo X */}
-      <div className="sticky top-14 z-30 flex items-center gap-3 border-b border-[#EFF3F4] bg-white/80 px-4 py-2.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 flex items-center gap-3 border-b border-[#EFF3F4] bg-white/80 px-4 py-2.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
         {!isOwnProfile && (
           <button
             type="button"

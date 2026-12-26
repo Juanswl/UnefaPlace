@@ -116,7 +116,7 @@ export default function Notifications() {
   return (
     <div className="bg-white dark:bg-black">
       {/* Cabecera sticky estilo X */}
-      <div className="sticky top-14 z-30 flex items-center justify-between border-b border-[#EFF3F4] bg-white/80 px-4 py-3.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 flex items-center justify-between border-b border-[#EFF3F4] bg-white/80 px-4 py-3.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
         <div className="flex items-center gap-2">
           <Bell size={19} className="text-[#0F1419] dark:text-[#E7E9EA]" />
           <h2 className="text-[17px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">

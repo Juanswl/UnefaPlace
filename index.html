@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="UnefaPlace - Red social universitaria UNEFA" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -19,15 +22,16 @@
           if (isDark) {
             document.documentElement.classList.add('dark');
           }
-          var metaTheme = document.getElementById('theme-color-meta');
-          if (metaTheme) {
-            metaTheme.setAttribute('content', isDark ? '#0A0A0A' : '#ffffff');
+          var themeColor = isDark ? '#000000' : '#ffffff';
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            metas[i].setAttribute('content', themeColor);
           }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-white text-slate-900 antialiased dark:bg-[#0A0A0A] dark:text-zinc-100">
+  <body class="bg-white text-[#0F1419] antialiased dark:bg-black dark:text-[#E7E9EA]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

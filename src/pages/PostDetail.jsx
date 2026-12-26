@@ -470,7 +470,7 @@ export default function PostDetail() {
   return (
     <div className="pb-28 lg:pb-8">
       {/* Barra superior sticky estilo X */}
-      <div className="sticky top-14 z-30 flex items-center gap-3 border-b border-[#EFF3F4] bg-white/80 px-4 py-3 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 flex items-center gap-3 border-b border-[#EFF3F4] bg-white/80 px-4 py-3 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
         <button
           type="button"
           onClick={() => navigate(-1)}

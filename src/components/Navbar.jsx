@@ -76,8 +76,8 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#EFF3F4] bg-white/80 text-[#0F1419] backdrop-blur-md dark:border-[#2F3336] dark:bg-black/75 dark:text-[#E7E9EA] lg:hidden">
-      <div className="mx-auto flex max-w-lg items-center justify-between px-4 pt-[env(safe-area-inset-top)]">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#EFF3F4] bg-white/80 pt-[env(safe-area-inset-top)] text-[#0F1419] backdrop-blur-md dark:border-[#2F3336] dark:bg-black/75 dark:text-[#E7E9EA] lg:hidden">
+      <div className="mx-auto flex max-w-lg items-center justify-between px-4">
         <div className="flex h-14 w-full min-w-0 items-center justify-between gap-2">
           {/* Logo oficial + nombre */}
           <Link

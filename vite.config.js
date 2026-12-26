@@ -20,8 +20,8 @@ export default defineConfig({
         name: 'UnefaPlace',
         short_name: 'UnefaPlace',
         description: 'Red social universitaria UNEFA',
-        theme_color: '#0B2545',
-        background_color: '#f8fafc',
+        theme_color: '#000000',
+        background_color: '#000000',
         display: 'standalone',
         start_url: '/',
         icons: [

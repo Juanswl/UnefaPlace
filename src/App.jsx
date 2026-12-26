@@ -55,7 +55,7 @@ function AuthLayout({
           className={`mx-auto w-full max-w-lg bg-white dark:bg-black lg:mx-0 lg:max-w-[600px] lg:flex-1 lg:border-x lg:border-[#EFF3F4] dark:lg:border-[#2F3336] ${
             isChatRoute
               ? 'h-dvh overflow-hidden p-0'
-              : 'pb-20 pt-[4.5rem] lg:py-0'
+              : 'pb-20 pt-[calc(4.5rem+env(safe-area-inset-top))] lg:py-0'
           }`}
         >
           <div

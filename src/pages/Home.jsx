@@ -324,7 +324,7 @@ export default function Home({
   return (
     <div>
       {/* Cabecera sticky estilo X con tabs de categorías */}
-      <div className="sticky top-14 z-30 border-b border-[#EFF3F4] bg-white/80 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 border-b border-[#EFF3F4] bg-white/80 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0">
         <CategoryFilter selected={category} onChange={onCategoryChange} />
       </div>
 

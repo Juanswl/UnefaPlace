@@ -8,7 +8,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const STORAGE_KEY = 'unefaplace-theme';
-const DARK_THEME_COLOR = '#0A0A0A';
+const DARK_THEME_COLOR = '#000000';
 const LIGHT_THEME_COLOR = '#ffffff';
 
 function getInitialTheme() {
@@ -45,12 +45,11 @@ export function ThemeProvider({ children }) {
       root.classList.remove('dark');
     }
 
-    const metaTheme =
-      document.getElementById('theme-color-meta') ||
-      document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
-    }
+    const nextColor = isDark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR;
+    const metaThemes = document.querySelectorAll('meta[name="theme-color"]');
+    metaThemes.forEach((meta) => {
+      meta.setAttribute('content', nextColor);
+    });
 
     try {
       localStorage.setItem(STORAGE_KEY, theme);
