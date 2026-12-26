@@ -167,9 +167,9 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
   };
 
   return (
-    <article className="bg-white px-4 py-4 transition-colors hover:bg-slate-50/40 dark:bg-[#101010] dark:hover:bg-zinc-900/40 sm:px-5">
+    <article className="bg-white px-4 py-3.5 transition-colors hover:bg-[#0F1419]/[0.03] dark:bg-black dark:hover:bg-white/[0.03] sm:px-5">
       <div className="flex items-start gap-3">
-        {/* Avatar */}
+        {/* Avatar circular 40px estilo X */}
         <Link to={profileUrl} className="relative shrink-0 pt-0.5 transition-transform duration-150 active:scale-95">
           <Avatar
             src={author?.avatar_url}
@@ -179,61 +179,71 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
           />
           {isUserOnline(post.user_id) && (
             <span
-              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#101010]"
+              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-black"
               title="En línea"
             />
           )}
         </Link>
 
-        {/* Columna de contenido tipo hilo */}
+        {/* Columna derecha estilo X */}
         <div className="min-w-0 flex-1">
-          {/* Cabecera: Autor + Metadata + Categoría + Moderación */}
+          {/* Cabecera en una sola línea: Nombre + @username + · tiempo + moderación */}
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-baseline gap-1.5 text-[15px] leading-5">
                 <Link
                   to={profileUrl}
-                  className="truncate text-sm font-semibold text-slate-900 hover:underline dark:text-zinc-100"
+                  className="truncate font-bold text-[#0F1419] hover:underline dark:text-[#E7E9EA]"
                 >
                   {author?.full_name}
                 </Link>
-                <span className="shrink-0 text-xs text-slate-400 dark:text-zinc-500">
+                <Link
+                  to={profileUrl}
+                  className="truncate text-[14px] text-[#536471] hover:underline dark:text-[#71767B]"
+                >
+                  @{author?.username}
+                </Link>
+                <span className="shrink-0 text-[13px] text-[#536471] dark:text-[#71767B]">
                   · {formatRelativeTime(post.created_at)}
                 </span>
               </div>
-              <p className="truncate text-xs text-slate-500 dark:text-zinc-400">
-                <Link to={profileUrl} className="hover:underline">
-                  @{author?.username}
-                </Link>{' '}
-                · {author?.career} · {formatSemester(author?.semester)}
-              </p>
+
+              {/* Metadata discreta: categoría + carrera/semestre */}
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#536471] dark:text-[#71767B]">
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}>
+                  {post.category}
+                </span>
+                {author?.career && (
+                  <span className="truncate">
+                    {author.career}
+                    {author?.semester ? ` · ${formatSemester(author.semester)}` : ''}
+                  </span>
+                )}
+              </div>
             </div>
 
-            {/* Badge de categoría y botones de moderación (Eliminar / Reportar) */}
-            <div className="flex shrink-0 items-center gap-1">
-              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
-                {post.category}
-              </span>
+            {/* Botones discretos de moderación (Eliminar / Reportar) */}
+            <div className="flex shrink-0 items-center">
               {canDelete && !confirmDelete && (
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="touch-manipulation select-none rounded-full p-2 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-red-50 hover:text-red-500 dark:text-zinc-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                  className="touch-manipulation select-none rounded-full p-2 text-[#536471] transition-colors duration-150 active:scale-90 hover:bg-[#F91880]/10 hover:text-[#F91880] dark:text-[#71767B] dark:hover:bg-[#F91880]/15 dark:hover:text-[#F91880]"
                   aria-label="Eliminar publicación"
                   title={isOwner ? 'Eliminar publicación' : 'Eliminar (Moderador)'}
                 >
-                  <Trash2 size={16} />
+                  <Trash2 size={15} />
                 </button>
               )}
               {user && !isOwner && (
                 <button
                   type="button"
                   onClick={() => setShowReportBox((prev) => !prev)}
-                  className="touch-manipulation select-none rounded-full p-2 text-slate-400 transition-all duration-150 active:scale-90 hover:bg-amber-50 hover:text-amber-600 dark:text-zinc-500 dark:hover:bg-amber-950/50 dark:hover:text-amber-400"
+                  className="touch-manipulation select-none rounded-full p-2 text-[#536471] transition-colors duration-150 active:scale-90 hover:bg-amber-500/10 hover:text-amber-500 dark:text-[#71767B] dark:hover:bg-amber-500/15 dark:hover:text-amber-400"
                   aria-label="Reportar publicación"
                   title="Reportar publicación"
                 >
-                  <Flag size={16} />
+                  <Flag size={15} />
                 </button>
               )}
             </div>
@@ -241,8 +251,8 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
 
           {/* Confirmación rápida de borrado */}
           {canDelete && confirmDelete && (
-            <div className="mt-2.5 flex animate-micro-fade-up items-center justify-between rounded-xl bg-red-50 px-3 py-2 text-xs dark:bg-red-950/50">
-              <span className="font-medium text-red-700 dark:text-red-300">
+            <div className="mt-2 flex animate-micro-fade-up items-center justify-between rounded-xl border border-[#F91880]/30 bg-[#F91880]/10 px-3 py-2 text-xs">
+              <span className="font-medium text-[#F91880]">
                 {isOwner ? '¿Eliminar esta publicación?' : '¿Eliminar esta publicación como admin?'}
               </span>
               <div className="flex items-center gap-2">
@@ -250,7 +260,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                   type="button"
                   onClick={() => setConfirmDelete(false)}
                   disabled={deleting}
-                  className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  className="rounded-full px-2.5 py-1 font-medium text-[#536471] hover:bg-white/70 dark:text-[#E7E9EA] dark:hover:bg-white/10"
                 >
                   Cancelar
                 </button>
@@ -258,7 +268,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                   type="button"
                   onClick={handleConfirmDelete}
                   disabled={deleting}
-                  className="rounded-lg bg-red-600 px-2.5 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                  className="rounded-full bg-[#F91880] px-3 py-1 font-bold text-white hover:opacity-90 disabled:opacity-50"
                 >
                   {deleting ? 'Borrando...' : 'Eliminar'}
                 </button>
@@ -268,19 +278,19 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
 
           {/* Caja rápida de reporte */}
           {showReportBox && (
-            <div className="mt-2.5 flex animate-micro-fade-up flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs dark:bg-amber-950/40">
+            <div className="mt-2 flex animate-micro-fade-up flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs">
               {reportDone ? (
-                <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                   ¡Reporte enviado! Gracias por ayudar a mantener limpia la comunidad.
                 </span>
               ) : (
                 <>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-amber-800 dark:text-amber-300">Motivo:</span>
+                    <span className="font-medium text-amber-700 dark:text-amber-300">Motivo:</span>
                     <select
                       value={reportReason}
                       onChange={(e) => setReportReason(e.target.value)}
-                      className="rounded-lg border border-amber-200 bg-white px-2 py-1 text-xs text-slate-700 outline-none dark:border-amber-800/60 dark:bg-zinc-900 dark:text-zinc-200"
+                      className="rounded-lg border border-[#EFF3F4] bg-white px-2 py-1 text-xs text-[#0F1419] outline-none dark:border-[#2F3336] dark:bg-[#16181C] dark:text-[#E7E9EA]"
                     >
                       {REPORT_REASONS.map((r) => (
                         <option key={r} value={r}>
@@ -294,7 +304,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                       type="button"
                       onClick={() => setShowReportBox(false)}
                       disabled={reporting}
-                      className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      className="rounded-full px-2.5 py-1 font-medium text-[#536471] hover:bg-white/70 dark:text-[#E7E9EA] dark:hover:bg-white/10"
                     >
                       Cancelar
                     </button>
@@ -302,7 +312,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                       type="button"
                       onClick={handleSendReport}
                       disabled={reporting}
-                      className="rounded-lg bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+                      className="rounded-full bg-amber-600 px-3 py-1 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                     >
                       {reporting ? 'Enviando...' : 'Reportar'}
                     </button>
@@ -313,7 +323,7 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
           )}
 
           {/* Contenido de texto */}
-          <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-slate-800 dark:text-zinc-100">
+          <p className="mt-1.5 whitespace-pre-line text-[15px] leading-[1.45] text-[#0F1419] dark:text-[#E7E9EA]">
             {post.content}
           </p>
 
@@ -321,16 +331,16 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
           {post.image_url && (
             <div className="mt-2.5">
               {isPdfUrl(post.image_url) ? (
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EFF3F4] bg-[#F7F9F9] p-3 dark:border-[#2F3336] dark:bg-[#16181C]">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/70 dark:text-red-400">
-                      <FileText size={21} />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F91880]/10 text-[#F91880]">
+                      <FileText size={20} />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                      <p className="truncate text-sm font-semibold text-[#0F1419] dark:text-[#E7E9EA]">
                         {extractPdfName(post.image_url)}
                       </p>
-                      <p className="text-[11px] font-medium uppercase text-slate-400 dark:text-zinc-500">
+                      <p className="text-[11px] font-medium uppercase text-[#536471] dark:text-[#71767B]">
                         Documento PDF
                       </p>
                     </div>
@@ -339,72 +349,78 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                     href={post.image_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-150 active:scale-95 hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
+                    className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1D9BF0] px-3.5 py-1.5 text-xs font-bold text-white transition-all duration-150 active:scale-95 hover:bg-[#1A8CD8]"
                   >
                     <span>Ver PDF</span>
-                    <ExternalLink size={14} />
+                    <ExternalLink size={13} />
                   </a>
                 </div>
               ) : (
                 <img
                   src={post.image_url}
                   alt="Imagen del post"
-                  className="max-h-110 w-full rounded-2xl border border-slate-200/70 object-cover dark:border-zinc-800"
+                  className="max-h-110 w-full rounded-2xl border border-[#EFF3F4] object-cover dark:border-[#2F3336]"
                   loading="lazy"
                 />
               )}
             </div>
           )}
 
-          {/* Barra de acciones equilibrada en una sola línea */}
-          <div className="mt-2.5 flex items-center gap-1.5">
+          {/* Barra inferior de acciones minimalista estilo X con hover circular en acento */}
+          <div className="-ml-2 mt-2 flex items-center gap-3 sm:gap-5">
             <button
               type="button"
-              onClick={handleLike}
-              className={`inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-95 ${
-                isLiked
-                  ? 'text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40'
-                  : 'text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400'
-              }`}
-              aria-label={isLiked ? 'Quitar like' : 'Dar like'}
+              onClick={() => navigate(`/post/${post.id}`)}
+              className="group inline-flex min-h-9 touch-manipulation select-none items-center gap-1 text-xs font-medium text-[#536471] transition-colors duration-150 active:scale-95 hover:text-[#1D9BF0] dark:text-[#71767B] dark:hover:text-[#1D9BF0]"
+              aria-label="Ver comentarios"
             >
-              <Heart
-                key={isLiked ? 'liked' : 'unliked'}
-                size={19}
-                fill={isLiked ? 'currentColor' : 'none'}
-                className={isLiked ? 'animate-micro-pop' : ''}
-              />
-              <span>{likesCount}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#1D9BF0]/10">
+                <MessageCircle size={18} />
+              </span>
+              {post.commentsCount > 0 && <span>{post.commentsCount}</span>}
             </button>
 
             <button
               type="button"
-              onClick={() => navigate(`/post/${post.id}`)}
-              className="inline-flex min-h-9 touch-manipulation select-none items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-all duration-150 active:scale-95 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-              aria-label="Ver comentarios"
+              onClick={handleLike}
+              className={`group inline-flex min-h-9 touch-manipulation select-none items-center gap-1 text-xs font-medium transition-colors duration-150 active:scale-95 ${
+                isLiked
+                  ? 'text-[#F91880]'
+                  : 'text-[#536471] hover:text-[#F91880] dark:text-[#71767B] dark:hover:text-[#F91880]'
+              }`}
+              aria-label={isLiked ? 'Quitar like' : 'Dar like'}
             >
-              <MessageCircle size={19} />
-              <span>{post.commentsCount > 0 ? post.commentsCount : 'Comentar'}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#F91880]/10">
+                <Heart
+                  key={isLiked ? 'liked' : 'unliked'}
+                  size={18}
+                  fill={isLiked ? 'currentColor' : 'none'}
+                  className={isLiked ? 'animate-micro-pop' : ''}
+                />
+              </span>
+              {likesCount > 0 && <span>{likesCount}</span>}
             </button>
 
             {user && (
               <button
                 type="button"
                 onClick={handleToggleSave}
-                className={`inline-flex min-h-9 touch-manipulation select-none items-center justify-center rounded-full px-2.5 py-1.5 text-xs transition-all duration-150 active:scale-95 ${
+                className={`group inline-flex min-h-9 touch-manipulation select-none items-center justify-center text-xs transition-colors duration-150 active:scale-95 ${
                   isSaved
-                    ? 'text-[#0B2545] hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-zinc-800'
-                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+                    ? 'text-[#1D9BF0]'
+                    : 'text-[#536471] hover:text-[#1D9BF0] dark:text-[#71767B] dark:hover:text-[#1D9BF0]'
                 }`}
                 aria-label={isSaved ? 'Quitar de guardados' : 'Guardar publicación'}
                 title={isSaved ? 'Guardado' : 'Guardar apunte o publicación'}
               >
-                <Bookmark
-                  key={isSaved ? 'saved' : 'unsaved'}
-                  size={18}
-                  fill={isSaved ? 'currentColor' : 'none'}
-                  className={isSaved ? 'animate-micro-pop' : ''}
-                />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-[#1D9BF0]/10">
+                  <Bookmark
+                    key={isSaved ? 'saved' : 'unsaved'}
+                    size={18}
+                    fill={isSaved ? 'currentColor' : 'none'}
+                    className={isSaved ? 'animate-micro-pop' : ''}
+                  />
+                </span>
               </button>
             )}
 
@@ -413,9 +429,9 @@ export default function PostCard({ post, onLikeUpdate, onSaveUpdate, onDelete })
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-all duration-150 active:scale-95 hover:bg-emerald-100 dark:border-emerald-800/50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                className="ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 transition-all duration-150 active:scale-95 hover:bg-emerald-500/20 dark:text-emerald-400"
               >
-                <MessageSquare size={15} />
+                <MessageSquare size={14} />
                 <span>WhatsApp</span>
               </a>
             )}

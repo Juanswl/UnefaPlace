@@ -64,7 +64,7 @@ export default function BottomNav({ onCreatePost }) {
   const isMessagesActive = location.pathname.startsWith('/messages');
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0A0A0A]/90 lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#EFF3F4] bg-white/85 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/80 lg:hidden">
       <div className="mx-auto flex h-16 max-w-lg items-center justify-around px-2 sm:px-4">
         {/* Inicio */}
         <button
@@ -72,15 +72,15 @@ export default function BottomNav({ onCreatePost }) {
           onClick={() => navigate('/')}
           className={`flex min-w-14.5 touch-manipulation select-none flex-col items-center justify-center gap-0.5 py-1 transition-all duration-150 active:scale-95 ${
             isActive('/')
-              ? 'text-[#0B2545] dark:text-zinc-100'
-              : 'text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200'
+              ? 'text-[#0F1419] dark:text-[#E7E9EA]'
+              : 'text-[#536471] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:text-[#E7E9EA]'
           }`}
           aria-label="Inicio"
         >
           <Home
             key={isActive('/') ? 'home-active' : 'home-inactive'}
             size={21}
-            strokeWidth={isActive('/') ? 2.4 : 1.8}
+            strokeWidth={isActive('/') ? 2.5 : 1.8}
             className={isActive('/') ? 'animate-micro-pop' : ''}
           />
           <span className="whitespace-nowrap text-[10px] font-semibold">Inicio</span>
@@ -92,8 +92,8 @@ export default function BottomNav({ onCreatePost }) {
           onClick={() => navigate('/messages')}
           className={`flex min-w-14.5 touch-manipulation select-none flex-col items-center justify-center gap-0.5 py-1 transition-all duration-150 active:scale-95 ${
             isMessagesActive
-              ? 'text-[#0B2545] dark:text-zinc-100'
-              : 'text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200'
+              ? 'text-[#0F1419] dark:text-[#E7E9EA]'
+              : 'text-[#536471] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:text-[#E7E9EA]'
           }`}
           aria-label="Mensajes"
         >
@@ -101,13 +101,13 @@ export default function BottomNav({ onCreatePost }) {
             <MessageCircle
               key={isMessagesActive ? 'dm-active' : 'dm-inactive'}
               size={21}
-              strokeWidth={isMessagesActive ? 2.4 : 1.8}
+              strokeWidth={isMessagesActive ? 2.5 : 1.8}
               className={isMessagesActive ? 'animate-micro-pop' : ''}
             />
             {unreadDmCount > 0 && (
               <span
                 key={unreadDmCount}
-                className="absolute -right-2 -top-1.5 flex h-4 min-w-4 animate-micro-pop items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white ring-2 ring-white dark:ring-[#0A0A0A]"
+                className="absolute -right-2 -top-1.5 flex h-4 min-w-4 animate-micro-pop items-center justify-center rounded-full bg-[#1D9BF0] px-1 text-[9px] font-bold text-white ring-2 ring-white dark:ring-black"
               >
                 {unreadDmCount > 9 ? '9+' : unreadDmCount}
               </span>
@@ -116,15 +116,15 @@ export default function BottomNav({ onCreatePost }) {
           <span className="whitespace-nowrap text-[10px] font-semibold">Mensajes</span>
         </button>
 
-        {/* Botón Publicar sobrio y moderno */}
+        {/* Botón Publicar pill azul estilo X */}
         <button
           type="button"
           onClick={onCreatePost}
-          className="flex touch-manipulation select-none items-center justify-center gap-1 rounded-full bg-[#0B2545] px-4 py-2 text-white transition-all duration-150 hover:bg-blue-900 active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500"
+          className="flex touch-manipulation select-none items-center justify-center gap-1 rounded-full bg-[#1D9BF0] px-4 py-2 text-white transition-all duration-150 hover:bg-[#1A8CD8] active:scale-95"
           aria-label="Publicar"
         >
-          <Plus size={18} strokeWidth={2.5} className="text-amber-400" />
-          <span className="whitespace-nowrap text-xs font-semibold">Publicar</span>
+          <Plus size={18} strokeWidth={2.5} />
+          <span className="whitespace-nowrap text-xs font-bold">Publicar</span>
         </button>
 
         {/* Perfil */}
@@ -133,15 +133,15 @@ export default function BottomNav({ onCreatePost }) {
           onClick={() => navigate('/profile')}
           className={`flex min-w-14.5 touch-manipulation select-none flex-col items-center justify-center gap-0.5 py-1 transition-all duration-150 active:scale-95 ${
             isActive('/profile')
-              ? 'text-[#0B2545] dark:text-zinc-100'
-              : 'text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200'
+              ? 'text-[#0F1419] dark:text-[#E7E9EA]'
+              : 'text-[#536471] hover:text-[#0F1419] dark:text-[#71767B] dark:hover:text-[#E7E9EA]'
           }`}
           aria-label="Perfil"
         >
           <User
             key={isActive('/profile') ? 'profile-active' : 'profile-inactive'}
             size={21}
-            strokeWidth={isActive('/profile') ? 2.4 : 1.8}
+            strokeWidth={isActive('/profile') ? 2.5 : 1.8}
             className={isActive('/profile') ? 'animate-micro-pop' : ''}
           />
           <span className="whitespace-nowrap text-[10px] font-semibold">Perfil</span>

@@ -1,25 +1,44 @@
 /**
  * CategoryFilter.jsx
- * Filtro horizontal deslizable por categorías con estética limpia tipo Threads.
+ * Tabs horizontales estilo X (Twitter) con indicador azul inferior en la categoría activa.
  */
 import { categorias } from '../lib/constants';
 
 export default function CategoryFilter({ selected, onChange }) {
   return (
-    <div className="scrollbar-hide flex gap-2 overflow-x-auto py-0.5">
-      {categorias.map((cat) => (
-        <button
-          key={cat}
-          onClick={() => onChange(cat)}
-          className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-            selected === cat
-              ? 'bg-[#0B2545] text-white dark:bg-zinc-100 dark:text-zinc-900'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200/70 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700/80'
-          }`}
-        >
-          {cat}
-        </button>
-      ))}
+    <div
+      role="tablist"
+      aria-label="Categorías del feed"
+      className="scrollbar-hide flex overflow-x-auto"
+    >
+      {categorias.map((cat) => {
+        const isActive = selected === cat;
+        const label = cat === 'Todos' ? 'Para ti' : cat;
+
+        return (
+          <button
+            key={cat}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChange(cat)}
+            className="relative flex min-w-fit flex-1 shrink-0 touch-manipulation select-none items-center justify-center whitespace-nowrap px-4 py-3.5 text-[14px] transition-colors hover:bg-[#0F1419]/[0.05] dark:hover:bg-white/[0.06]"
+          >
+            <span
+              className={
+                isActive
+                  ? 'font-bold text-[#0F1419] dark:text-[#E7E9EA]'
+                  : 'font-medium text-[#536471] dark:text-[#71767B]'
+              }
+            >
+              {label}
+            </span>
+            {isActive && (
+              <span className="absolute bottom-0 left-1/2 h-[3px] w-12 -translate-x-1/2 rounded-full bg-[#1D9BF0]" />
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }

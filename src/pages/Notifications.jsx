@@ -16,6 +16,7 @@ import {
   markNotificationAsRead,
 } from '../services/notificationService';
 import { formatRelativeTime } from '../lib/constants';
+import Avatar from '../components/Avatar';
 
 export default function Notifications() {
   const { user } = useAuth();
@@ -113,19 +114,22 @@ export default function Notifications() {
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   return (
-    <div>
-      {/* Cabecera */}
-      <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3.5 dark:border-zinc-800/80 sm:px-5">
+    <div className="bg-white dark:bg-black">
+      {/* Cabecera sticky estilo X */}
+      <div className="sticky top-14 z-30 flex items-center justify-between border-b border-[#EFF3F4] bg-white/80 px-4 py-3.5 backdrop-blur-md dark:border-[#2F3336] dark:bg-black/70 lg:top-0 sm:px-5">
         <div className="flex items-center gap-2">
-          <Bell size={19} className="text-[#0B2545] dark:text-zinc-100" />
-          <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-100">Notificaciones</h2>
+          <Bell size={19} className="text-[#0F1419] dark:text-[#E7E9EA]" />
+          <h2 className="text-[17px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">
+            Notificaciones
+          </h2>
         </div>
 
         {unreadCount > 0 && (
           <button
+            type="button"
             onClick={handleMarkAllRead}
             disabled={markingAll}
-            className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/70 disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            className="flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-[#EFF3F4] px-3 py-1 text-xs font-bold text-[#1D9BF0] transition-colors active:scale-95 hover:bg-[#1D9BF0]/10 disabled:opacity-50 dark:border-[#2F3336]"
           >
             <CheckCheck size={14} />
             {markingAll ? 'Marcando...' : 'Marcar todas'}
@@ -135,32 +139,32 @@ export default function Notifications() {
 
       {/* Lista o Skeleton */}
       {loading ? (
-        <div className="divide-y divide-slate-200/80 dark:divide-zinc-800/80">
-          {[1, 2, 3].map((i) => (
+        <div className="divide-y divide-[#EFF3F4] dark:divide-[#2F3336]">
+          {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="flex animate-pulse items-center gap-3 px-4 py-4 sm:px-5"
+              className="flex animate-pulse items-center gap-3 px-4 py-3.5 sm:px-5"
             >
-              <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-zinc-800" />
+              <div className="h-10 w-10 shrink-0 rounded-full bg-[#EFF3F4] dark:bg-[#2F3336]" />
               <div className="flex-1 space-y-2">
-                <div className="h-3.5 w-2/3 rounded bg-slate-200 dark:bg-zinc-800" />
-                <div className="h-2.5 w-1/3 rounded bg-slate-100 dark:bg-zinc-800/60" />
+                <div className="h-3.5 w-2/3 rounded-full bg-[#EFF3F4] dark:bg-[#2F3336]" />
+                <div className="h-2.5 w-1/3 rounded-full bg-[#EFF3F4]/80 dark:bg-[#16181C]" />
               </div>
             </div>
           ))}
         </div>
       ) : notifications.length === 0 ? (
-        <div className="px-4 py-14 text-center sm:px-5">
-          <Bell size={32} className="mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-          <p className="text-sm font-medium text-slate-500 dark:text-zinc-400">
+        <div className="px-6 py-16 text-center">
+          <Bell size={32} className="mx-auto mb-2.5 text-[#536471]/60 dark:text-[#71767B]/60" />
+          <p className="text-[15px] font-bold text-[#0F1419] dark:text-[#E7E9EA]">
             No tienes notificaciones todavía
           </p>
-          <p className="mt-1 text-xs text-slate-400 dark:text-zinc-500">
+          <p className="mt-1 text-xs text-[#536471] dark:text-[#71767B]">
             Cuando alguien dé like o comente tus publicaciones aparecerá aquí.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-200/80 bg-white dark:divide-zinc-800/80 dark:bg-[#101010]">
+        <div className="divide-y divide-[#EFF3F4] bg-white dark:divide-[#2F3336] dark:bg-black">
           {notifications.map((n) => {
             const isLike = n.type === 'like';
             const actor = n.actor;
@@ -170,8 +174,8 @@ export default function Notifications() {
               <div
                 key={n.id}
                 onClick={() => handleNotificationClick(n)}
-                className={`flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50 dark:hover:bg-zinc-900/60 sm:px-5 ${
-                  !n.is_read ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''
+                className={`flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors hover:bg-[#0F1419]/[0.03] dark:hover:bg-white/[0.03] sm:px-5 ${
+                  !n.is_read ? 'bg-[#1D9BF0]/[0.05]' : ''
                 }`}
               >
                 {/* Avatar con icono de tipo */}
@@ -181,15 +185,16 @@ export default function Notifications() {
                     onClick={(e) => e.stopPropagation()}
                     className="block"
                   >
-                    <img
+                    <Avatar
                       src={actor?.avatar_url}
-                      alt={actor?.full_name}
-                      className="h-10 w-10 rounded-full bg-slate-200 object-cover dark:bg-zinc-800"
+                      name={actor?.full_name}
+                      sizeClass="h-10 w-10"
+                      textClass="text-xs"
                     />
                   </Link>
                   <span
-                    className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-white dark:ring-[#101010] ${
-                      isLike ? 'bg-red-500 text-white' : 'bg-blue-700 text-white'
+                    className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-white dark:ring-black ${
+                      isLike ? 'bg-[#F91880] text-white' : 'bg-[#1D9BF0] text-white'
                     }`}
                   >
                     {isLike ? <Heart size={10} fill="currentColor" /> : <MessageCircle size={10} />}
@@ -198,29 +203,31 @@ export default function Notifications() {
 
                 {/* Texto */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-slate-700 dark:text-zinc-300">
+                  <p className="text-[14px] text-[#0F1419] dark:text-[#E7E9EA]">
                     <Link
                       to={actorUrl}
                       onClick={(e) => e.stopPropagation()}
-                      className="font-semibold text-slate-900 hover:underline dark:text-zinc-100"
+                      className="font-bold hover:underline"
                     >
                       {actor?.full_name || 'Un estudiante'}
                     </Link>{' '}
-                    {isLike ? 'le gustó tu publicación' : 'comentó tu publicación'}
+                    <span className="text-[#536471] dark:text-[#71767B]">
+                      {isLike ? 'le gustó tu publicación' : 'comentó tu publicación'}
+                    </span>
                   </p>
                   {n.post?.content && (
-                    <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-zinc-400">
+                    <p className="mt-0.5 truncate text-xs text-[#536471] dark:text-[#71767B]">
                       "{n.post.content}"
                     </p>
                   )}
-                  <p className="mt-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                  <p className="mt-1 text-[11px] text-[#536471] dark:text-[#71767B]">
                     {formatRelativeTime(n.created_at)}
                   </p>
                 </div>
 
                 {/* Punto de no leída */}
                 {!n.is_read && (
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#1D9BF0]" />
                 )}
               </div>
             );
